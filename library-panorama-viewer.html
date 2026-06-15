@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <title>Rainy Library Panorama</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080707;color:#f4dfc1;font-family:system-ui,sans-serif}
+    canvas{display:block}
+    #panel{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 36px));padding:25px;box-sizing:border-box;text-align:center;background:#15100de8;border:1px solid #8a6745;border-radius:18px;backdrop-filter:blur(12px)}
+    h1{margin:0 0 8px;font-size:25px}p{margin:8px 0 18px;color:#d4bea1;line-height:1.45;font-size:14px}
+    button{margin:4px;padding:12px 20px;border:1px solid #c99c62;border-radius:999px;background:#815b34;color:white;font-weight:700;cursor:pointer}
+    button.secondary{background:#30231a}.hidden{display:none!important}
+    #status{position:fixed;z-index:3;left:12px;bottom:12px;padding:7px 10px;border-radius:8px;background:#100c09b8;font-size:12px}
+  </style>
+</head>
+<body>
+  <div id="panel">
+    <h1>Rainy Library</h1>
+    <p>A stationary 360-degree panorama test. Drag to look around on desktop, or enter VR and turn naturally. Movement is intentionally disabled.</p>
+    <button id="enterVR">Enter VR</button>
+    <button id="desktop" class="secondary">Explore on Desktop</button>
+  </div>
+  <div id="status">Loading panorama...</div>
+
+  <script>
+  /* CONFIGURATION */
+  const PANORAMA_CONFIG={
+    image:"library-panorama-test.png",
+    initialYaw:0,
+    desktopFov:70,
+    subtleSway:false,
+    dustMotes:100,
+    audio:{rainVolume:.16,fireVolume:.1}
+  };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+  (()=>{"use strict";
+    if(!window.THREE){document.getElementById("status").textContent="Three.js could not load.";return}
+    const scene=new THREE.Scene(),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+    const camera=new THREE.PerspectiveCamera(PANORAMA_CONFIG.desktopFov,innerWidth/innerHeight,.05,100);camera.position.y=1.65;scene.add(camera);
+
+    const tex=new THREE.TextureLoader().load(PANORAMA_CONFIG.image,()=>document.getElementById("status").textContent="Ready");
+    tex.colorSpace=THREE.SRGBColorSpace;tex.minFilter=THREE.LinearFilter;tex.magFilter=THREE.LinearFilter;
+    const panoramaGeometry=new THREE.SphereGeometry(25,64,40);panoramaGeometry.scale(-1,1,1);
+    const sphere=new THREE.Mesh(panoramaGeometry,new THREE.MeshBasicMaterial({map:tex}));
+    sphere.rotation.y=PANORAMA_CONFIG.initialYaw;scene.add(sphere);
+
+    const dustGeo=new THREE.BufferGeometry(),dustPositions=new Float32Array(PANORAMA_CONFIG.dustMotes*3);
+    for(let i=0;i<PANORAMA_CONFIG.dustMotes;i++){const r=THREE.MathUtils.randFloat(2,8),a=Math.random()*Math.PI*2;dustPositions[i*3]=Math.cos(a)*r;dustPositions[i*3+1]=Math.random()*4;dustPositions[i*3+2]=Math.sin(a)*r}
+    dustGeo.setAttribute("position",new THREE.BufferAttribute(dustPositions,3));
+    const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffd9a1,size:.018,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(dust);
+
+    let audioContext;
+    function noiseBuffer(ctx,seconds,warm){const b=ctx.createBuffer(1,ctx.sampleRate*seconds,ctx.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<d.length;i++){const n=Math.random()*2-1;last=last*.84+n*.16;d[i]=last*.22+(warm&&Math.random()<.0008?Math.random()*.6:0)}return b}
+    function positionalNoise(position,volume,warm){const src=audioContext.createBufferSource(),gain=audioContext.createGain(),pan=audioContext.createPanner();src.buffer=noiseBuffer(audioContext,4,warm);src.loop=true;gain.gain.value=volume;pan.panningModel="HRTF";pan.positionX.value=position.x;pan.positionY.value=position.y;pan.positionZ.value=position.z;src.connect(gain).connect(pan).connect(audioContext.destination);src.start()}
+    function startAudio(){if(audioContext){audioContext.resume();return}audioContext=new(window.AudioContext||window.webkitAudioContext)();positionalNoise(new THREE.Vector3(0,2,-8),PANORAMA_CONFIG.audio.rainVolume,false);positionalNoise(new THREE.Vector3(-7,1,1),PANORAMA_CONFIG.audio.fireVolume,true)}
+
+    const panel=document.getElementById("panel"),status=document.getElementById("status"),vrButton=document.getElementById("enterVR");
+    document.getElementById("desktop").onclick=()=>{startAudio();panel.classList.add("hidden");status.textContent="Stationary panorama - drag to look around"};
+    vrButton.onclick=async()=>{startAudio();if(!navigator.xr){status.textContent="WebXR requires HTTPS in Quest Browser.";return}try{const session=await navigator.xr.requestSession("immersive-vr",{optionalFeatures:["local-floor"]});session.addEventListener("end",()=>panel.classList.remove("hidden"));await renderer.xr.setSession(session);panel.classList.add("hidden");status.classList.add("hidden")}catch(e){status.textContent="Could not enter VR: "+e.message}};
+    if(navigator.xr)navigator.xr.isSessionSupported("immersive-vr").then(ok=>{vrButton.disabled=!ok;vrButton.textContent=ok?"Enter VR":"VR Not Available"});else{vrButton.disabled=true;vrButton.textContent="VR Requires HTTPS"}
+
+    let dragging=false,lastX=0,lastY=0,yaw=0,pitch=0;
+    renderer.domElement.addEventListener("pointerdown",e=>{startAudio();dragging=true;lastX=e.clientX;lastY=e.clientY});
+    addEventListener("pointerup",()=>dragging=false);
+    addEventListener("pointermove",e=>{if(!dragging||renderer.xr.isPresenting)return;yaw-=(e.clientX-lastX)*.003;pitch=Math.max(-1.4,Math.min(1.4,pitch-(e.clientY-lastY)*.003));camera.rotation.set(pitch,yaw,0,"YXZ");lastX=e.clientX;lastY=e.clientY});
+    renderer.domElement.addEventListener("wheel",e=>{if(renderer.xr.isPresenting)return;camera.fov=THREE.MathUtils.clamp(camera.fov+e.deltaY*.025,45,90);camera.updateProjectionMatrix()},{passive:true});
+
+    const clock=new THREE.Clock();
+    renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();dust.rotation.y=t*.004;dust.position.y=Math.sin(t*.15)*.04;if(PANORAMA_CONFIG.subtleSway&&!renderer.xr.isPresenting)sphere.rotation.y=PANORAMA_CONFIG.initialYaw+Math.sin(t*.05)*.004;renderer.render(scene,camera)});
+    addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+  })();
+  </script>
+</body>
+</html>
