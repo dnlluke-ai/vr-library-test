@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cyberpunk loft</title>
+<meta name="claude:search" content="A walk-in 3D cyberpunk loft: a cozy room with a big bay window, built inside an old factory hall above a rainy neon city. Walk around on a phone or computer, or stand inside it in a VR headset. Also: VR room, WebXR environment, ambient space, sci-fi apartment.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0a14;color:#f6ead9;font:16px/1.45 "Space Grotesk",system-ui,sans-serif;overflow:hidden;color-scheme:dark}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#bar{position:fixed;left:12px;right:12px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#1c1830e6;color:#f6ead9;cursor:pointer}
+button:hover{background:#2c2648}button:focus-visible{outline:3px solid #41e6f0;outline-offset:2px}
+#vr{background:#ff9f4a;color:#1c0f06;font-weight:600}#vr:hover{background:#ffb670}#vr[disabled]{background:#3a3450;color:#cfc6dd;cursor:default}
+#hint{position:fixed;left:12px;right:12px;top:16px;text-align:center;text-shadow:0 1px 6px #000;transition:opacity 1s;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#0b0a14;transition:opacity 1s;padding:20px}
+#load i{display:block;width:min(260px,70vw);height:6px;border-radius:3px;background:#2a2440;overflow:hidden}#load b{display:block;height:100%;width:0;background:#ff9f4a}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="3D view of the loft"></canvas>
+<p id="hint"></p>
+<div id="bar"><button id="vr" disabled>Checking for a headset</button><button id="mood">Lights: evening</button><button id="snd">Sound: off</button></div>
+<div id="load"><span id="msg">Opening the loft</span><i><b id="pb"></b></i></div>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>
