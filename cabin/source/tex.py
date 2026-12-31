@@ -32,17 +32,16 @@ def scratches(n,seed,L=(20,160),horiz=False):
         for ox in(-2*N,0,2*N):
             for oy in(-2*N,0,2*N): d.line((x+ox,y+oy,x+ox+l*math.cos(a),y+oy+l*math.sin(a)),fill=c,width=r.choice((1,1,2)))
     return np.asarray(im.resize((N,N),Image.LANCZOS),np.float32)/255
-# 0 rust: painted hull plate, worn to steel and rust
-a=fbm(N,N,3,1); b=fbm(N,N,9,2); c=fbm(N,N,40,3,3); w=ss(.56,.68,a*.6+b*.4+.10*(c-.5)); edge=ss(.51,.57,a*.6+b*.4+.10*(c-.5))*(1-w); sc=scratches(150,4)
-base=np.stack([.46+.16*(b-.5)+.10*(c-.5)]*3,-1)*np.array([1.03,1,.97],np.float32); base=tint(base,edge,(.62,.60,.58),.7); base=tint(base,w,(.45,.325,.24),.8); base*= (1+.35*(c-.5)*w)[...,None]; base+=sc[...,None]*.16
-base*= (1-.13*ss(.55,.75,fbm(N,N,2,9,4,8)))[...,None]
-layer('rust',base,(1-w)*.6+c*.25*(.3+w)-sc*.25+b*.2,1.0,.44+.36*w+.12*(b-.5)-.08*edge)
+# 0 hull plate: gray-brown steel, scuffed and handled, with only a few freckles of rust
+a=fbm(N,N,3,1); b=fbm(N,N,9,2); c=fbm(N,N,40,3,3); f2=fbm(N,N,5,6,5); w=ss(.665,.72,a*.45+b*.40+.15*c); sc=scratches(260,4,(8,90)); sm=scratches(70,8,(60,200),True)
+base=np.stack([.445+.17*(f2-.5)+.12*(b-.5)+.07*(c-.5)]*3,-1)*np.array([1.045,1,.955],np.float32); stain=ss(.52,.70,fbm(N,N,4,11,6)); base*=(1-.20*stain)[...,None]; base=tint(base,w,(.44,.30,.20),.75); base+=(sc*.17+sm*.10)[...,None]*np.array([1,.97,.92])
+layer('rust',base,c*.22-sc*.25-sm*.15+b*.22-w*.2,.8,np.clip(.40+.30*w+.26*(f2-.5)+.14*stain-.10*sc,.2,.9))
 # 1 wall: dark plate
 c=fbm(N,N,30,13,4); b=fbm(N,N,4,14); sc=scratches(60,15); layer('wall',.47+.14*(b-.5)+.08*(c-.5)+sc*.08,c*.4+b*.3,.7,.55+.2*(b-.5))
 # 2 floor: worn steel deck, scuffed and oily
 c=fbm(N,N,24,23,4); b=fbm(N,N,3,24); sc=scratches(420,25,(10,120)); layer('floor',(np.stack([.45+.22*(b-.5)+.10*(c-.5)+sc*.10]*3,-1)*np.array([1.03,1,.95])),c*.3-sc*.22+b*.2,1.3,np.clip(.46+.35*(b-.45)+.10*(c-.5),.30,.8))
 # 3 metal brushed
-c=noise(N,N,6,256,33)*.6+noise(N,N,20,512,34)*.4; b=fbm(N,N,5,35); layer('metal',.47+.10*(c-.5)+.12*(b-.5),c*.35+b*.2,.9,.32+.25*(b-.5)+.1*(c-.5))
+c=noise(N,N,6,256,33)*.6+noise(N,N,20,512,34)*.4; b=fbm(N,N,5,35); layer('metal',.47+.035*(c-.5)+.12*(b-.5),c*.10+b*.3,.5,.32+.25*(b-.5)+.1*(c-.5))
 # 4 patina: brass and copper
 b=fbm(N,N,5,43); c=fbm(N,N,30,44,4); w=ss(.52,.7,b*.75+c*.25); layer('patina',tint(np.stack([.5+.18*(c-.5)]*3,-1),w,(.27,.24,.20),.75),c*.35-w*.15,.9,.24+.35*w+.15*(c-.5))
 # 5 plastic
@@ -57,11 +56,11 @@ def stitch(nx,ny,s):
     return np.sqrt(np.clip(1-r*r,0,1))*np.sqrt(np.clip(1-((ph-.5)*2)**2,0,1)),t,ph
 h,t,ph=stitch(16,22,0); fz=noise(N,N,256,64,73)*.5+fbm(N,N,60,74,3)*.5; layer('knit',.20+.34*h**.7+.16*(fz-.5),blur(h,1)*1.5+fz*.35,1.6,.95)
 # 8 chunky yarn: twisted strands
-h2=np.abs(np.sin(pi*(X*26+Y*14))); fz=noise(N,N,200,200,83)*.5+fbm(N,N,50,84,3)*.5; layer('yarn',.34+.18*h2+.20*(fz-.5),h2*.8+fz*.5,1.3,.95)
+h2=np.abs(np.sin(pi*(X*26+Y*14))); fz=noise(N,N,200,200,83)*.5+fbm(N,N,50,84,3)*.5; layer('yarn',.38+.10*h2+.20*(fz-.5),h2*.8+fz*.5,1.3,.95)
 # 9 leather
 r=np.random.default_rng(9); pts=r.random((1500,2),np.float32); g=np.concatenate([pts+[i,j] for i in(-1,0,1) for j in(-1,0,1)])
 from scipy.spatial import cKDTree
-d,_=cKDTree(g).query(np.stack([X,Y],-1).reshape(-1,2),k=2); cel=ss(0,.012,(d[:,1]-d[:,0])).reshape(N,N).astype(np.float32); b=fbm(N,N,3,94); cr=ss(.0,.03,np.abs(fbm(N,N,5,95)-.5)); layer('leather',.30+.15*cel+.22*(b-.35)+.05*cr,cel*.7+cr*.5,.55,.46+.25*(b-.5)+.08*(1-cel))
+d,_=cKDTree(g).query(np.stack([X,Y],-1).reshape(-1,2),k=2); cel=ss(0,.012,(d[:,1]-d[:,0])).reshape(N,N).astype(np.float32); b=fbm(N,N,3,94); cr=ss(.0,.03,np.abs(fbm(N,N,5,95)-.5)); layer('leather',.43+.05*cel+.16*(b-.5)-.05*(1-cr),cel*.5+cr*.7,.35,.42+.25*(b-.5)+.08*(1-cel))
 # 10 wood
 b=fbm(N,N,2,103,5,12); c=noise(N,N,180,10,104); layer('wood',.42+.32*(b-.5)+.12*(c-.5),b+c*.3,1.,.5)
 # 11 bark
@@ -84,7 +83,7 @@ for y in range(G):
         elif abs(u+v-11)<1: q='k'
         else: q='r'
         im[y,x]=P[q]
-col=cv2.resize(im,(N,N),interpolation=cv2.INTER_NEAREST); h=weave(64,143); layer('kilim',col**(1/2.2)*(.72+.35*h+.2*(fbm(N,N,20,144,3)-.5))[...,None],h,1.2,.92)
+col=cv2.resize(im,(N,N),interpolation=cv2.INTER_NEAREST); h=weave(64,143); layer('kilim',np.sqrt(col*1.15)*.5*(.72+.35*h+.2*(fbm(N,N,20,144,3)-.5))[...,None],h,1.2,.92)
 # 15 fur seed (r = strand height, g= tone)
 r=np.random.default_rng(15); s=blur((r.random((N,N))),.9); s=(s-s.min())/(s.max()-s.min()); s=np.argsort(np.argsort(s.ravel())).reshape(N,N)/(N*N); tone=fbm(N,N,14,153,4); layer('fur',np.stack([s,tone,s*0],-1).astype(np.float32),tone,.5,.95)
 # 16 ceramic
@@ -110,14 +109,14 @@ def band(cx,cy,ang,L,Wd):
 m=band(14,5,36,40,13)
 hot=ss(.38,.75,A*.55+B*.45+.42*m-.10)*m; rid=1-np.abs(B-.5)*4; rid=np.clip(rid,0,1)**2*np.clip(1-np.abs(C-.5)*3,0,1)
 img=np.zeros((h,w,3),np.float32); add=lambda k,c: img.__iadd__(k[...,None]*np.array(c,np.float32))
-add(ss(.30,.85,D),(.030,.014,.075)); add(ss(.42,.80,A)*(.45+m),(.20,.045,.36)); add(ss(.45,.8,B)*band(-30,6,20,34,24),(.05,.12,.55)); add(ss(.45,.85,C)*band(-52,-14,-20,36,20),(.30,.05,.42)); add(ss(.42,.8,A)*band(66,12,-30,36,26),(.24,.05,.45)); add(ss(.5,.85,B)*band(-5,-25,10,60,14),(.42,.05,.34)); add(ss(.45,.85,C)*band(80,-22,10,40,18),(.06,.10,.40))
+add(ss(.30,.85,D),(.030,.014,.075)); add(ss(.42,.80,A)*(.45+m),(.20,.045,.36)); add(ss(.45,.8,B)*band(-30,6,20,34,24),(.05,.12,.55)); add(ss(.50,.78,C*.6+A*.4)*band(-62,2,35,26,9),(.55,.10,.50)); add(ss(.45,.85,C)*band(-52,-14,-20,36,20),(.30,.05,.42)); add(ss(.42,.8,A)*band(66,12,-30,36,26),(.24,.05,.45)); add(ss(.5,.85,B)*band(-5,-25,10,60,14),(.42,.05,.34)); add(ss(.45,.85,C)*band(80,-22,10,40,18),(.06,.10,.40))
 add(hot,(.95,.20,.50)); add(hot**2.2*(.4+rid),(1.5,.62,.50)); add(rid*m*ss(.3,.6,A),(.75,.22,.50)); add(band(23,9,36,13,4.5)*ss(.3,.62,B),(2.0,1.15,.95)); add(rid*ss(.45,.7,A)*.35,(.30,.10,.42))
 dust=ss(.52,.70,C*.5+D*.5+.06*(1-m))*ss(.15,.6,m+.25); lane=ss(.50,.64,B*.45+C*.55)*band(20,-3,40,34,7)
-img*=(1-.80*np.clip(dust+lane,0,1))[...,None]; img=cv2.resize(img,(W,H),interpolation=cv2.INTER_CUBIC); img=np.clip(img,0,None)
+img*=(1-.86*np.clip(dust*1.25+lane,0,1))[...,None]; img*=(.30+1.05*ss(.30,.72,A*.4+B*.35+C*.25))[...,None]; img=np.where(img>0,np.power(np.clip(img,0,None),1.18),0); img=cv2.resize(img,(W,H),interpolation=cv2.INTER_CUBIC); img=np.clip(img,0,None)
 r=np.random.default_rng(77)      # faint far stars baked in, the bright ones are live
-for n,a0,s in((9000,.35,.55),(2600,.9,.75),(500,1.8,1.1)):
+for n,a0,s in((16000,.5,.55),(4200,1.3,.75),(900,2.6,1.1)):
     st=np.zeros((H,W),np.float32); st[r.integers(0,H,n),r.integers(0,W,n)]=r.random(n)**2*a0*(2*pi*s*s); st=cv2.GaussianBlur(st,(0,0),s); img+=st[...,None]*np.array([.85,.9,1.],np.float32)
-out=1-np.exp(-img*1.5); out=out**(1/2.2); out+= (r.random((H,W,1))-.5)/255*1.5; Image.fromarray((np.clip(out,0,1)*255).astype('u1')).save(T+'nebula.webp',quality=84); Image.fromarray((np.clip(out,0,1)*255).astype('u1')).resize((1600,863)).save('/home/claude/t/neb.png')
+out=1-np.exp(-img*.80); out=out**(1/2.2); out+= (r.random((H,W,1))-.5)/255*1.5; Image.fromarray((np.clip(out,0,1)*255).astype('u1')).save(T+'nebula.webp',quality=84); Image.fromarray((np.clip(out,0,1)*255).astype('u1')).resize((1600,863)).save('/home/claude/t/neb.png')
 # nearer veil that slides against it
 g=fbm(1024,512,3,701,6,2,.5); g2=fbm(1024,512,7,721,5,2,.55); Image.fromarray((np.clip(ss(.48,.78,g*.6+g2*.4),0,1)*255).astype('u1')).save(T+'veil.webp',quality=80)
 
@@ -163,7 +162,7 @@ for i in range(22): hh=rr.randint(8,64); d.rectangle((1420+i*26,1000-hh,1436+i*2
 words(1410,545,10,17,C1)
 A_.save(T+'screens.webp',quality=90)
 # ---- badges 4x2 and pictures 4x1, one 1024 sheet
-Bd=Image.new('RGB',(1024,1024),(120,60,40)); d=ImageDraw.Draw(Bd)
+Bd=Image.new('RGB',(2048,1024),(120,60,40)); d=ImageDraw.Draw(Bd)
 pal=[((28,38,62),(222,140,60),(232,214,180)),((150,58,36),(240,214,160),(30,34,50)),((36,72,78),(230,190,90),(230,226,210)),((68,40,84),(236,120,130),(240,214,170)),((214,196,160),(150,58,36),(34,40,60)),((30,60,96),(236,232,220),(224,120,50)),((60,66,48),(224,176,70),(236,226,200))]
 for i,(a,b_,c_) in enumerate(pal):
     x0,y0=(i%4)*256,(i//4)*256; m_=lambda r_:(x0+128-r_,y0+128-r_,x0+128+r_,y0+128+r_); d.rectangle((x0,y0,x0+255,y0+255),fill=a); d.ellipse(m_(122),outline=b_,width=9); d.ellipse(m_(104),outline=c_,width=3); X0,Y0=x0+128,y0+128
@@ -188,4 +187,39 @@ for i in range(5):       # little landscapes: made-up places
         n1=np.interp(xs,np.linspace(0,w_,9+L*5),[r.random() for _ in range(9+L*5)]); n2=np.interp(xs,np.linspace(0,w_,60),[r.random() for _ in range(60)]); hy=(70+L*44+ (1-n1)*(74-L*9)+n2*9); mk=np.arange(h_)[:,None]>hy[None]; tn=np.array(bot)*(.72-.18*L)*np.array([.8,.85,1]); im[mk]=tn
         if L==0: sn=mk&(np.arange(h_)[:,None]<hy[None]+16+14*n2[None]); im[sn]=(.9,.9,.92)
     im+= (nn[y0:y0+h_,x0:x0+w_,None]-.5)*.12; Bd.paste(Image.fromarray((np.clip(im,0,1)*255).astype('u1')),(x0,y0))
+# more pinned-up prints on the right half, 3 x 3 cells of 341: planet, ship plan, two photos of places, notes, maps
+def cell(k): return 1024+(k%3)*341,(k//3)*341
+def grain(im,s=.10):
+    a=np.asarray(im,np.float32)/255; g=np.random.default_rng(9).normal(size=a.shape[:2]).astype(np.float32); g=cv2.GaussianBlur(g,(0,0),.8); return Image.fromarray((np.clip(a+g[...,None]*s*.35,0,1)*255).astype('u1'))
+nb=Image.open(T+'nebula.webp')
+for k in range(9):
+    im=Image.new('RGB',(341,341),(214,198,164)); q=ImageDraw.Draw(im); r=random.Random(70+k); ink=(58,48,44)
+    if k==0: # ringed planet
+        yy,xx=np.mgrid[0:341,0:341]; D_=np.hypot(xx-170,yy-170); L_=np.clip(((170-xx)*.6+(170-yy)*.6)/95+.45,0.04,1); bd=.7+.3*np.sin((yy-170+ (xx-170)*.25)*.16+np.sin(yy*.05)); A3=np.zeros((341,341,3))+np.array([.05,.045,.08]); m_=D_<95; A3[m_]=(np.array([.82,.55,.36])*(L_*bd)[...,None])[m_]; im=Image.fromarray((A3*255).astype('u1')); q=ImageDraw.Draw(im); [q.arc((170-z_,170-z_*.26,170+z_,170+z_*.26),-8,188,fill=(206,176,138),width=3) for z_ in(118,128,136,150)]; [q.point((r.randrange(341),r.randrange(341)),fill=(220,220,240)) for _ in range(90)]
+    elif k==1: im=nb.crop((2100,700,2900,1500)).resize((341,341))
+    elif k==2: im=nb.crop((500,700,1300,1500)).resize((341,341))
+    elif k in(3,5): # drawn plans
+        im.paste((38,62,92) if k==3 else (206,190,154),(0,0,341,341)); q=ImageDraw.Draw(im); ln=(176,206,226) if k==3 else ink
+        for i in range(0,341,28): q.line((i,0,i,341),fill=(52,80,112) if k==3 else (190,174,140)); q.line((0,i,341,i),fill=(52,80,112) if k==3 else (190,174,140))
+        P_=[(170,30),(190,90),(200,170),(262,250),(262,276),(200,262),(188,300),(152,300),(140,262),(78,276),(78,250),(140,170),(150,90)]; q.line(P_+[P_[0]],fill=ln,width=3); q.ellipse((158,80,182,118),outline=ln,width=2); q.line((170,30,170,310),fill=ln,width=1); q.rectangle((156,180,184,240),outline=ln,width=2)
+        for i in range(6): y_=40+i*18; q.line((20,y_,20+r.randrange(30,80),y_),fill=ln,width=2); q.line((255,y_,255+r.randrange(20,66),y_),fill=ln,width=2)
+    elif k==4: # handwritten page
+        for i in range(15):
+            y_=26+i*20; x_=24
+            while x_<310: w_=r.randrange(10,38); q.line([(x_+j*4,y_+r.uniform(-4,4)) for j in range(w_//4+1)],fill=(70,60,66),width=2); x_+=w_+9
+            if i in(6,7,8): q.rectangle((200,y_-10,320,y_+11),fill=(214,198,164))
+        q.ellipse((214,136,306,196),outline=(150,60,40),width=3); q.line((214,166,306,166),fill=(150,60,40),width=2)
+    elif k==6: # tall star chart, wide cell reused for the poster
+        im.paste((26,30,48),(0,0,341,341)); q=ImageDraw.Draw(im); au=(206,172,110)
+        for z_ in(150,120,92,60,28): q.ellipse((170-z_,170-z_,170+z_,170+z_),outline=au if z_ in(150,92) else (112,98,84),width=2)
+        for i in range(12): a_=i*pi/6; q.line((170+28*math.cos(a_),170+28*math.sin(a_),170+150*math.cos(a_),170+150*math.sin(a_)),fill=(84,78,82),width=1)
+        for c_ in range(9):
+            a_=r.uniform(0,6.28); z_=r.uniform(40,130); p_=[(170+z_*math.cos(a_)+r.uniform(-22,22),170+z_*math.sin(a_)+r.uniform(-22,22)) for _ in range(r.randrange(3,6))]; q.line(p_,fill=(160,150,140),width=1); [q.ellipse((x_-3,y_-3,x_+3,y_+3),fill=(240,222,180)) for x_,y_ in p_]
+        q.ellipse((158,158,182,182),fill=(226,150,70)); q.rectangle((8,8,332,332),outline=au,width=3)
+    elif k==7: # travel poster: mountains and two moons
+        yy=np.linspace(0,1,341)[:,None,None]; im=Image.fromarray(((np.array([.86,.52,.30])*(1-yy)+np.array([.94,.78,.52])*yy)*np.ones((341,341,3))*255).astype('u1')); q=ImageDraw.Draw(im); q.ellipse((200,40,280,120),fill=(248,226,180)); q.ellipse((118,66,148,96),fill=(210,120,80))
+        for i,cl in enumerate(((168,84,58),(116,54,48),(58,36,44))): q.polygon([(0,341)]+[(x_,170+i*48+36*math.sin(x_*.021*(i+1)+i*2)+r.uniform(-9,9)) for x_ in range(0,360,18)]+[(341,341)],fill=cl)
+        q.rectangle((0,296,341,341),fill=(238,220,184)); [q.rectangle((60+j*30,308,78+j*30,328),fill=(116,54,48)) for j in range(8)]
+    else: im=nb.crop((2900,200,3600,900)).resize((341,341))
+    Bd.paste(grain(im),cell(k))
 Bd.save(T+'badges.webp',quality=88); print('ok')

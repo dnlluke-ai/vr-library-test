@@ -2,7 +2,7 @@
 import bpy,json,sys,os,math,random,bmesh,numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-D='/home/claude/vr-parts/'; O='/home/claude/cabin/out/'
+D='/home/claude/vr-parts2/'; O='/home/claude/cabin/out/'
 RES=int(os.environ.get('RES',2048)); SPP=int(os.environ.get('SPP',96))
 man=json.load(open(D+'objects.json'))
 GROUPS=[['bulkhead_left_light','bulkhead_right_light','door_lamp','airlock_light'],['left_shelf_lights','right_shelf_lights'],
@@ -10,7 +10,8 @@ GROUPS=[['bulkhead_left_light','bulkhead_right_light','door_lamp','airlock_light
  ['neon_sign','header_lights'],['console_screen','console_side_screens','console_keys']]
 GAIN={'airlock_light':.6,'neon_sign':3,'console_keys':.6,'bed_light':.8}
 EM={n:g for g,l in enumerate(GROUPS) for n in l}
-SKIP=set(EM)|{'console_front_keys','door_pad_light'}
+GREEB={'gx_hoses','gx_cables','gx_gauges','gx_dials','gx_needles','gx_hooks','left_pipes','right_pipes','ceiling_pipes','left_bolts','right_bolts','door_bolts','left_vents','right_vents','door_vents','counter_cables','counter_grille','desk_studs','desk_handles','gx_under_left','gx_under_right','bulkhead_left_ribs','bulkhead_right_ribs','left_brackets','right_brackets','bed_trim','door_rail','gx_arm'}
+SKIP=set(EM)|GREEB|{'console_front_keys','door_pad_light','gx_leds'}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 def lin(h): return [(int(h[i:i+2],16)/255)**2.2 for i in(1,3,5)]
@@ -120,6 +121,8 @@ for g in range(6):
     po.hide_render=False; s=c.samples; c.samples=SPP*4; bake(po,[pm],PR,f'pr{g}'); c.samples=s
 # panoramas, with the movable things in place
 po.hide_render=True
+for cf in __import__('glob').glob(D+'cloth_*.npz'):
+    z=np.load(cf); g_=z['grid']; a_,b_=g_.shape[:2]; V=[(p[0],-p[2],p[1]) for p in g_.reshape(-1,3)]; F=[(i*b_+j,i*b_+j+1,i*b_+j+b_+1,i*b_+j+b_) for i in range(a_-1) for j in range(b_-1)]; me=bpy.data.meshes.new('c'); me.from_pydata(V,[],F); me.materials.append(mat('c',[float(v) for v in (z['col'].mean(0)/255)**2.2])); link(bpy.data.objects.new('c',me))
 for o in man['objects']:
     if o in static or o['skin'].startswith(('glass','light')) and o['group']=='room': continue
     V,F=read(o); me=bpy.data.meshes.new(o['name']); me.from_pydata(V,[],F); me.materials.append(mat(o['name'],lin(o['color']))); link(bpy.data.objects.new(o['name'],me))
@@ -128,6 +131,6 @@ try: cam.panorama_type='EQUIRECTANGULAR'
 except Exception: cam.cycles.panorama_type='EQUIRECTANGULAR'
 co=link(bpy.data.objects.new('c',cam)); co.location=(0,1.75,1.25); co.rotation_euler=(math.pi/2,0,0); sc.camera=co
 sc.render.resolution_x=768; sc.render.resolution_y=384; c.samples=128; c.use_denoising=True; sc.view_settings.view_transform='Raw'; sc.render.image_settings.file_format='OPEN_EXR'; sc.render.image_settings.color_depth='32'
-for g in range(6):
+for g in range(0 if os.environ.get('NOENV') else 6):
     setg(g); sc.render.filepath=O+f'env{g}.exr'; bpy.ops.render.render(write_still=True); im=bpy.data.images.load(O+f'env{g}.exr'); a=np.empty(768*384*4,np.float32); im.pixels.foreach_get(a); a=a.reshape(384,768,4)[::-1]; np.save(O+f'env{g}.npy',a[...,:3].mean(-1)); print('ENV',g,flush=True)
 print('ALLDONE',flush=True)
