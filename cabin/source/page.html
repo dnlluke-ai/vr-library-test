@@ -26,7 +26,7 @@ button{font:inherit;color:var(--ink);background:var(--plate);border:1px solid va
 <div id="lamps" class="sheet" hidden></div>
 <div id="bar"><button id="bv" aria-expanded="false">Views</button><button id="bl" aria-expanded="false">Lights</button><button id="grav" aria-pressed="false">Zero gravity</button><button id="tidy">Put back</button><button id="snd" aria-pressed="false">Sound</button><button id="vr" disabled>Enter VR</button></div>
 <div id="load"><b>Nebula ship cabin</b><div id="track"><div id="pb"></div></div><p id="msg">Bringing up the lights</p></div>
-<script>window.FILES={}</script>
+<script>window.FILES={};addEventListener('error',function(e){/*nogl*/var m=document.getElementById('msg');if(m&&!(window.cabin&&cabin.ready))m.textContent=/webgl/i.test(e.message||'')?'This browser has no 3D graphics, so the cabin can\u2019t open here. Try Chrome or Safari, or your headset\u2019s browser.':'The cabin could not load: '+(e.message||'unknown problem')})</script>
 <!--FILES-->
 <!-- Built with three.js (MIT) and Rapier (Apache-2.0). -->
 <script type="module">/*MAIN*/</script>
