@@ -14,7 +14,7 @@ SK=dict(rust=('rust',.85,1,.30),wall=('wall',1.,1,.2),floor=('floor',1.25,.85,.3
  leather=('leather',.40,.72,0),leather_dark=('leather',.40,.62,0),paper=('cover',.3,1,0),book=('cover',.16,1,0),wood=('wood',.3,1,0),bark=('bark',.10,1,0),moss=('moss',.07,1,0),ceramic=('ceramic',.14,1,0),braid=('braid',.44,1,0),
  paint_white=('plastic',.25,.75,0),paint_red=('rust',.4,.9,.1),leaf=('leaf',1,1,0),leaf_red=('leaf',1,1,0),visor=('plastic',.3,.10,.35),glass_brown=('plastic',.3,.25,0),stickers=('badges',1,.8,0),photo=('badges',1,.8,0),keys=('plastic',.3,1,0))
 FIX={}
-for g,l in enumerate([['bulkhead_left_light','bulkhead_right_light','door_lamp','airlock_light'],['left_shelf_lights','right_shelf_lights'],['counter_lights','bed_light','counter_panel_lights'],[],['neon_sign','header_lights'],['console_keys','console_front_keys']]):
+for g,l in enumerate([['bulkhead_left_light','bulkhead_right_light','door_lamp'],['left_shelf_lights','right_shelf_lights'],['counter_lights','bed_light','counter_panel_lights'],[],['neon_sign','header_lights'],['console_keys','console_front_keys']]):
     for n in l: FIX[n]=g
 WEAR={'rust','metal','black','copper'}
 LAMPS=[('crystal_lamp','crystal_lamp'),('lantern','lantern_glow'),('globe_lamp','globe_lamp_bulb'),('amber_lamp','amber_lamp_glow'),('tube_lamp','tube_lamp_glow'),('orb','orb'),('plasma_globe','plasma_globe')]
@@ -61,6 +61,7 @@ def wear(t3,sk):   # t3: triangles (n,3,3) -> 1 on narrow bevel strips
 # ---------------------------------------------------------------- the fixed room
 Z=np.load(O+'room.npz',allow_pickle=True); P3=Z['P'].astype(float); P3=np.stack([P3[...,0],P3[...,2],-P3[...,1]],-1); U3=Z['U']; pt=Z['part']; names=[str(n) for n in Z['names']]
 fn=np.cross(P3[:,1]-P3[:,0],P3[:,2]-P3[:,0]); fl=np.linalg.norm(fn,axis=1); ok=fl>1e-10; P3,U3,pt,fn,fl=P3[ok],U3[ok],pt[ok],fn[ok],fl[ok]; fu=fn/fl[:,None]
+ok=~np.isin(pt,[i for i,n in enumerate(names) if n=='airlock']); P3,U3,pt,fn,fl,fu=P3[ok],U3[ok],pt[ok],fn[ok],fl[ok],fu[ok]   # the stub behind the door is now a real room
 key=np.unique(np.concatenate([np.round(P3.reshape(-1,3),4),np.repeat(pt,3)[:,None]],1),axis=0,return_inverse=True)[1].reshape(-1); cn=np.repeat(np.arange(len(P3)),3); N3=np.zeros((len(key),3)); o=np.argsort(key); s=np.r_[0,np.flatnonzero(np.diff(key[o]))+1,len(o)]
 for a,b in zip(s[:-1],s[1:]):
     c=o[a:b]; f=cn[c]; d=(fu[f]@fu[f].T)>.80; N3[c]=d@fn[f]

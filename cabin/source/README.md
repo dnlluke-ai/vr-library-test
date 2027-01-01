@@ -9,4 +9,13 @@
 5. `light.py`: cleans up and compresses the lighting.
 6. `build.mjs`: bundles `main.js`, `computer.js` (the star chart and its list of places) (three.js and Rapier) and everything above into one page.
 
+## The galley and laboratory
+
+Both rooms are in the same page, behind the cabin's back door. Run these after `pack.py`:
+
+1. `galley.py` and `lab.py`: model the two rooms (they reuse helpers from `rework.py`; `lab.py` needs scikit-image). `rooms.py` holds each room's lights, screens, glass and camera.
+2. `tex2.py`: paints the runner and the extra screens.
+3. `ROOM=G python3 bake.py`, then `ROOM=G python3 light.py`, and the same with `ROOM=L`: lighting for the galley and the lab.
+4. `pack2.py G`, then `pack2.py L`: parts and collision shapes. Then run `build.mjs`.
+
 The scripts use fixed folders (`/home/claude/cabin`, `/home/claude/vr-parts`, `/home/claude/vr-parts2`), so change those paths to run them elsewhere.
