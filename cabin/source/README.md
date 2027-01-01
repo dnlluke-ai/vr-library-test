@@ -18,4 +18,10 @@ Both rooms are in the same page, behind the cabin's back door. Run these after `
 3. `ROOM=G python3 bake.py`, then `ROOM=G python3 light.py`, and the same with `ROOM=L`: lighting for the galley and the lab.
 4. `pack2.py G`, then `pack2.py L`: parts and collision shapes. Then run `build.mjs`.
 
+## Science and sound
+
+- `life.py` models the sixteen creatures and photographs them in Blender. `life_pack.py` turns them into the small hologram meshes and portraits in `../life`, which load when needed. Needs `bpy`, scikit-image, scipy and fast-simplification.
+- `science.js`: the species, everything a scan can find, the scanner page, the probe, and the lab computer. Progress is saved in the browser under `cabin-lab`.
+- `foley.js`: impact sounds for each material and the engine hum, all made in code.
+
 The scripts use fixed folders (`/home/claude/cabin`, `/home/claude/vr-parts`, `/home/claude/vr-parts2`), so change those paths to run them elsewhere.

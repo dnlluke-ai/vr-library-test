@@ -231,4 +231,19 @@ sp=v3(2.18,1.2905,ZK+.01); grp('glass_orb',{'glass_orb_stand':(torus(sp+v3(0,.01
 # vine from the ceiling pipes by the entrance
 vc=v3(-1.966,1.7023,-2.225); vg=lambda P:rotY((P-vc)*1.15,.4)+v3(-1.42,2.20,-4.72)
 reuse({'vine_pot':'lab_vine_pot',**{f'vine_strand_{i}':f'lab_vine_strand_{i}' for i in range(1,5)}},'lab_vine',vg,'hang',at=(-1.42,2.20,-4.72)); room('l_vine_hook',J(tube([(-1.42,H-.05,-4.72),(-1.42,2.40,-4.72)],.004,5,1),*[tube([(-1.42,2.41,-4.72),(-1.42+.10*cos(a),2.365,-4.72+.10*sin(a))],.003,5,1) for a in(0,2.1,4.2)]),'metal','#6a625c')
+# ================================================================ where the probe's samples arrive, and the machine that reads them
+dk=v3(-1.92,CT,-7.98); dk_=lambda T:T+dk
+grp('sample_dock',{'sample_dock_base':(J(lathe([(0,0),(.098,0),(.102,.008),(.098,.030),(.080,.038),(.062,.038),(.058,.030),(0,.030)],dk,36),*[dk_(tube([(x,.02,-.052),(x,.30,-.052)],.0085,8,3)) for x in(-.062,.062)],lathe([(.046,.232),(.070,.232),(.074,.240),(.074,.300),(.066,.312),(.0485,.312),(.046,.305)],dk,36),*[dk_(box(-.030,.245,q,.030,.290,q+.010,.003)) for q in(.070,)]),'metal','#6d6560'),
+ 'sample_dock_trim':(J(torus(dk+v3(0,.303,0),.0715,.0045,'y',36,6),torus(dk+v3(0,1.00,0),.053,.006,'y',28,6),torus(dk+v3(0,1.535,0),.060,.012,'y',28,6),*[lathe([(0,0),(.006,0),(.005,.004),(0,.004)],dk+v3(.086*cos(a),.032,.086*sin(a)),8) for a in np.arange(6)*pi/3+.5]),'copper','#a5793f'),
+ 'sample_dock_glow':(torus(dk+v3(0,.0375,0),.069,.0035,'y',40,6),'light_blue','#9ff0ff'),'sample_dock_lamp':(dk_(box(-.022,.262,.0805,.022,.274,.083,.001)),'light_amber','#ffb060'),
+ 'sample_dock_glass':(lathe([(.0475,.312),(.0475,1.56)],dk,32),'glass_warm','#bfeaff')},'hang',at=tuple(dk))
+an=v3(1.00,CT,-7.90); an_=lambda T:T+an
+grp('analyser',{'analyser_body':(J(an_(prism(cut(-.125,-.115,.125,.125,.030),0,.040,.008,'y')),lathe([(.046,.036),(.046,.046),(.050,.050),(.078,.050),(.084,.044),(.086,.036)],an,36),an_(on(prism([(-.110,.036),(-.070,.036),(-.068,.285),(-.045,.318),(.055,.322),(.060,.300),(.064,.362),(-.060,.366),(-.108,.325)],-.045,.045,.008,'z',.008),(0,0,0),(0,0,1),(0,1,0),(-1,0,0)))),'paint_white','#a9a49d'),
+ 'analyser_parts':(J(lathe([(0,.3235),(.030,.3235),(.034,.318),(.034,.300),(.026,.290),(.014,.286),(.012,.276),(0,.276)],an,24),*[an_(tube([(x,.036,-.030),(x,.310,-.030)],.0055,8,2)) for x in(-.072,.072)],an_(box(-.080,.300,-.040,.080,.312,-.020,.003)),an_(box(.060,.041,.085,.110,.047,.112,.002)),*[lathe([(0,.041),(.007,.041),(.006,.048),(0,.048)],an+v3(-.095+.024*i,0,.098),10) for i in range(3)]),'black','#1f1e21'),
+ 'analyser_trim':(J(torus(an+v3(0,.050,0),.064,.004,'y',40,6),an_(box(-.046,.340,.0605,.046,.346,.0665,.001))),'copper','#a5793f'),
+ 'analyser_light':(J(torus(an+v3(0,.0505,0),.0505,.0022,'y',40,6),lathe([(0,.2755),(.009,.2755),(.009,.278)],an,14)),'light_blue','#9ff0ff')},'hang',at=tuple(an))
+def canister(n,c):
+    c=v3(*c); grp(n,{n+'_metal':(J(lathe([(0,0),(.034,0),(.037,.004),(.037,.024),(.0345,.028),(.0345,.034),(.030,.036),(0,.036)],c,28),lathe([(0,.131),(.030,.131),(.0345,.133),(.0345,.139),(.037,.143),(.037,.158),(.033,.164),(.016,.166),(.014,.172),(0,.172)],c,28),*[tube([c+v3(.0325*cos(a),.030,.0325*sin(a)),c+v3(.0325*cos(a),.137,.0325*sin(a))],.0024,6,1) for a in np.arange(3)*2*pi/3+.5],tube([c+v3(.018*cos(a),.168+.020*sin(a),0) for a in np.linspace(0,pi,9)],.0032,6,2)),'metal','#9a938c'),
+     n+'_trim':(J(torus(c+v3(0,.014,0),.0372,.0018,'y',28,5),torus(c+v3(0,.151,0),.0372,.0018,'y',28,5)),'copper','#c08a48'),n+'_glass':(lathe([(.0295,.036),(.0295,.131)],c,24),'glass_warm','#dff4ff')})
+for i in range(4): canister(f'sample_{i+1}',(-1.64+.11*i,CT,-7.84))
 json.dump(dict(objects=[OB[n] for n in order],groups=GR,photo=IMG),open(B+'objects.json','w')); print(len(order),'parts',sum(o.get('tris',0) for o in OB.values()),'tris',len(GR),'groups'); print(sorted([(o.get('tris',0),o['name']) for o in OB.values()])[-14:])
