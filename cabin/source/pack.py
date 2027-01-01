@@ -295,6 +295,7 @@ for n in FIX:
     for q in range(k):
         p=P[lab==q]; halo.append([FIX[n],*((p.min(0)+p.max(0))/2).round(3).tolist(),*(np.ptp(p,axis=0)).round(3).tolist()])
 cv2.imwrite(T+'decals.png',decal)
+stat=[q for q in stat if q[0]!='door_frame']+[['door_frame',[-.5588,0,-.0559,-.5,2.1336,0]],['door_frame',[.5,0,-.0559,.5588,2.1336,0]]]   # jambs only, so the doorway is open
 json.dump(dict(meshes=meshes,groups=groups,lamps=lamps,halo=halo,stat=stat,tri=tri,app=APP),open(O+'man.json','w'),separators=(',',':'))
 open(O+'geo.bin','wb').write(b''.join(buf)+b''.join(idx)); json.dump(dict(v=vn,i=inn),open(O+'geo.json','w'))
 print('verts',vn,'tris',inn//3,'meshes',len(meshes),'groups',len(groups),'decals',dn,'static hulls',len(stat),'MB',(vn*28+inn*2)/1e6)
