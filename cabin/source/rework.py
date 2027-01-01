@@ -297,6 +297,12 @@ for k,p in IT.items(): grp(k,{k:p})
 scr=lambda c,L,a,r=.016:rotY(lathe([(0,-L/2),(r,-L/2),(r,L/2),(0,L/2)],(0,0,0),12,'x'),a)+v3(*c)
 grp('scroll_1',{'scroll_1':(scr((-1.98,1.7165,-2.05-.0),.0+.24,pi/2),'paper','#cdbb93')}) if 0 else None
 grp('scroll_1',{'scroll_1':(scr((-.98,.7790,-3.20),.30,.12),'paper','#cdbb93')}); grp('scroll_2',{'scroll_2':(scr((-1.00,.7770,-3.165),.26,.05,.014),'paper','#b9a27a')})
+# a mouse for the flight computer, on its own pad
+room('gx_mouse_pad',prism(cut(1.452,1.440,1.655,1.660,.014),.7622,.7650,.0012,'y'),'black','#2b2a2e')
+ms=[(-.030,-.050),(.030,-.050),(.033,-.020),(.031,.030),(.018,.052),(-.018,.052),(-.031,.030),(-.033,-.020)]
+body=J(prism(ms,0,.016,.003,'y',.002),prism(inset(ms,.003),.016,.028,.011,'y')); wheel=lathe([(0,-.004),(.007,-.004),(.007,.004),(0,.004)],(0,.026,-.030),12,'x'); led_=box(-.006,.0265,.012,.006,.0290,.018,.001)
+pl_=lambda T:rotY(T,-pi/2)+v3(1.555,.7651,-1.550)
+grp('mouse',{'mouse':(pl_(body),'black','#4a464a'),'mouse_wheel':(pl_(wheel),'metal','#8a8078'),'mouse_led':(pl_(led_),'light_amber',AMB)},'hang',at=(1.555,.7651,-1.550))
 # foreground: a second flask and a low copper pot by the door, as in the picture
 grp('steel_vacuum',{'steel_vacuum':(lathe([(0,0),(.052,0),(.054,.008),(.054,.17),(.044,.20),(.034,.205),(.034,.215),(0,.215)],(1.62,.6866,-.66),24),'metal','#a39c96')})
 # ================================================================ cloth: every stitch is a real strand riding on a sheet

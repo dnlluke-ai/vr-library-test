@@ -10,7 +10,7 @@ GROUPS=[['bulkhead_left_light','bulkhead_right_light','door_lamp','airlock_light
  ['neon_sign','header_lights'],['console_screen','console_side_screens','console_keys']]
 GAIN={'airlock_light':.6,'neon_sign':3,'console_keys':.6,'bed_light':.8}
 EM={n:g for g,l in enumerate(GROUPS) for n in l}
-GREEB={'gx_hoses','gx_cables','gx_gauges','gx_dials','gx_needles','gx_hooks','left_pipes','right_pipes','ceiling_pipes','left_bolts','right_bolts','door_bolts','left_vents','right_vents','door_vents','counter_cables','counter_grille','desk_studs','desk_handles','gx_under_left','gx_under_right','bulkhead_left_ribs','bulkhead_right_ribs','left_brackets','right_brackets','bed_trim','door_rail','gx_arm'}
+GREEB={'gx_hoses','gx_cables','gx_gauges','gx_dials','gx_needles','gx_hooks','left_pipes','right_pipes','ceiling_pipes','left_bolts','right_bolts','door_bolts','left_vents','right_vents','door_vents','counter_cables','counter_grille','desk_studs','desk_handles','gx_under_left','gx_under_right','bulkhead_left_ribs','bulkhead_right_ribs','left_brackets','right_brackets','bed_trim','door_rail','gx_arm','gx_mouse_pad'}
 SKIP=set(EM)|GREEB|{'console_front_keys','door_pad_light','gx_leds'}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene

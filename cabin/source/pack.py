@@ -44,7 +44,7 @@ def planar(P,F,cells,flipu=None):   # each separate face panel gets its own cell
 def panel_uv(P,m,N,F):   # upright 0..1 coordinates seen from the front: the biggest face that looks into the room
     f=F[m[F[:,0]]]; c=np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]); a=np.linalg.norm(c,axis=1)+1e-12; d=c/a[:,None]; w=a*(((np.array([0,1.2,-1.8])-P[f[:,0]])*d).sum(1)>0); k=np.argmax([(w*(d@v>.95)).sum() for v in d]); n=d[k]; up=np.array([0,1.,0]) if abs(n[1])<.8 else np.array([0,0,-1.]); r=np.cross(up,n); r/=np.linalg.norm(r); u=np.cross(n,r); a=P[m]@r; b=P[m]@u
     return np.stack([(a-a.min())/np.ptp(a),1-(b-b.min())/np.ptp(b)],1),n
-GREEB={'gx_hoses','gx_cables','gx_gauges','gx_dials','gx_needles','gx_hooks','left_pipes','right_pipes','ceiling_pipes','left_bolts','right_bolts','door_bolts','left_vents','right_vents','door_vents','counter_cables','counter_grille','desk_studs','desk_handles','gx_under_left','gx_under_right','bulkhead_left_ribs','bulkhead_right_ribs','left_brackets','right_brackets','bed_trim','door_rail','gx_arm'}
+GREEB={'gx_hoses','gx_cables','gx_gauges','gx_dials','gx_needles','gx_hooks','left_pipes','right_pipes','ceiling_pipes','left_bolts','right_bolts','door_bolts','left_vents','right_vents','door_vents','counter_cables','counter_grille','desk_studs','desk_handles','gx_under_left','gx_under_right','bulkhead_left_ribs','bulkhead_right_ribs','left_brackets','right_brackets','bed_trim','door_rail','gx_arm','gx_mouse_pad'}
 buf=[]; idx=[]; vn=0; inn=0; meshes=[]; hold=[]
 def emit(name,kind,P,N,AO,col,met,lay,rou,emi,lid,uv,ex,F,q=4.5/32767,**k):
     global vn,inn
@@ -277,6 +277,13 @@ for g,Gr in G.items():
     if g in SET and not rec.get('hung'): rec['m']=SET[g]
     if g=='smoke_jar': rec['m'][12]-=.055
     groups.append(rec)
+# the flight computer: where the screen and every key sit
+P,N,_,F=read('console_screen'); mk_=np.ones(len(P),bool); u_,nn_=panel_uv(P,mk_,N,F); fm=(N@nn_)>.9; A_=np.stack([np.ones(fm.sum()),u_[fm][:,0],u_[fm][:,1]],1); so=np.linalg.lstsq(A_,P[fm],rcond=None)[0]; APP=dict(o=so[0].round(5).tolist(),du=so[1].round(5).tolist(),dv=so[2].round(5).tolist(),keys={})
+for g in('keyboard_main','keyboard_nav'):
+    P,N,_,F=read(g+'_keys'); M=np.array(G[g]['matrix']); Pl=(P-M[:3,3])@M[:3,:3]; k,lab=comps(P,F); ks=[]
+    for q in range(k):
+        s=Pl[lab==q]; c=s.mean(0); f_=s[s[:,2]>c[2]][:,1].max(); b_=s[s[:,2]<=c[2]][:,1].max(); e=np.ptp(s,axis=0); ks.append([*c[[0,2]],b_,f_,e[0]/2,e[2]/2])
+    ks.sort(key=lambda a:(round(a[1]/.0226),a[0])); APP['keys'][g]=[[round(float(a),5) for a in r] for r in ks]
 lamps=[]
 for g,p in LAMPS:
     P=read(p)[0]; M=np.array(G[g]['matrix']); c=((P.min(0)+P.max(0))/2-M[:3,3])@M[:3,:3]; lamps.append(dict(g=g,at=c.round(3).tolist(),r=round(float(np.ptp(P,axis=0).max()/2),3)))
@@ -287,6 +294,6 @@ for n in FIX:
     for q in range(k):
         p=P[lab==q]; halo.append([FIX[n],*((p.min(0)+p.max(0))/2).round(3).tolist(),*(np.ptp(p,axis=0)).round(3).tolist()])
 cv2.imwrite(T+'decals.png',decal)
-json.dump(dict(meshes=meshes,groups=groups,lamps=lamps,halo=halo,stat=stat,tri=tri),open(O+'man.json','w'),separators=(',',':'))
+json.dump(dict(meshes=meshes,groups=groups,lamps=lamps,halo=halo,stat=stat,tri=tri,app=APP),open(O+'man.json','w'),separators=(',',':'))
 open(O+'geo.bin','wb').write(b''.join(buf)+b''.join(idx)); json.dump(dict(v=vn,i=inn),open(O+'geo.json','w'))
 print('verts',vn,'tris',inn//3,'meshes',len(meshes),'groups',len(groups),'decals',dn,'static hulls',len(stat),'MB',(vn*28+inn*2)/1e6)
