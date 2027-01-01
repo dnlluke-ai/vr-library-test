@@ -25,3 +25,13 @@ Both rooms are in the same page, behind the cabin's back door. Run these after `
 - `foley.js`: impact sounds for each material and the engine hum, all made in code.
 
 The scripts use fixed folders (`/home/claude/cabin`, `/home/claude/vr-parts`, `/home/claude/vr-parts2`), so change those paths to run them elsewhere.
+
+## The ship from outside
+
+- `hull.py` models the Drifter round the real rooms. The space beside the galley on the port side (x -3.4 to -1.45, z 0.1 to 3.6) is kept free for an engine room. `hull_bake.py` works out the light on it (needs `bpy`), `hull_pack.py` writes `../ship`, which loads the first time somebody steps outside.
+- `outside.js` draws the hull, glass, engine flames and flickering lamps. The flight round the ship, the engines and the joystick are in `main.js`.
+- `cosmos_full.py` paints every sky as a full sphere (`../sky/f*.webp`), then `cosmos_rich.py` fills the dark parts with gas in each place's colours.
+
+## Switches and drawers
+
+`kit.py` (run by `lab.py`) makes the light switches, the drawers and what is in them, and the deep sink. `pack.py` and `pack2.py` cut out the fixed fronts they replace.

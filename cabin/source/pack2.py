@@ -15,6 +15,9 @@ def screens(n,g,M=None):
     emit(n,'screen2',P,N,1,255,0,0,1,1,3 if RM=='L' and g=='fixed' else 19,uv,np.zeros((len(P),2)),F,g=g,**({} if M is not None else dict(q=Q)))
 # ---------------------------------------------------------------- the fixed room
 Z=np.load(O+'room.npz',allow_pickle=True); P3=Z['P'].astype(float); P3=np.stack([P3[...,0],P3[...,2],-P3[...,1]],-1); U3=Z['U']; pt=Z['part']; names=[str(n) for n in Z['names']]
+_f=np.cross(P3[:,1]-P3[:,0],P3[:,2]-P3[:,0]); _f/=np.linalg.norm(_f,axis=1,keepdims=True)+1e-12; _k=np.ones(len(P3),bool)
+for _i,_n in enumerate(names): _m=pt==_i; _k[_m]=~gone(_n,P3[_m].mean(1),_f[_m])
+P3,U3,pt=P3[_k],U3[_k],pt[_k]
 fn=np.cross(P3[:,1]-P3[:,0],P3[:,2]-P3[:,0]); fl=np.linalg.norm(fn,axis=1); ok=(fl>1e-10)&~np.isin(pt,[i for i,n in enumerate(names) if n=='l_leds']); P3,U3,pt,fn,fl=P3[ok],U3[ok],pt[ok],fn[ok],fl[ok]; fu=fn/fl[:,None]
 key=np.unique(np.concatenate([np.round(P3.reshape(-1,3),4),np.repeat(pt,3)[:,None]],1),axis=0,return_inverse=True)[1].reshape(-1); cn=np.repeat(np.arange(len(P3)),3); N3=np.zeros((len(key),3)); o=np.argsort(key); s=np.r_[0,np.flatnonzero(np.diff(key[o]))+1,len(o)]
 SM={'g_booth_seat':.35,'g_booth_back':.35,'l_soil':.1}; cr_=np.array([SM.get(names[p],.80) for p in pt])
@@ -75,7 +78,7 @@ if RM=='G':
     S('near top',-.6,2.14,-.5,.6,2.3,-.1); S('far top',-.45,1.98,-3.84,.45,2.3,-3.62)
     S('booth seat',-1.6,0,-3.42,-.94,.488,-.70,1); S('booth seat 2',-.95,0,-3.42,-.70,.488,-2.96,1); S('booth back',-1.6,.48,-3.5,-1.385,.925,-.70,1); S('booth back 2',-1.6,.48,-3.6,-.70,.925,-3.38,1)
     [S('table',-.60-.402*math.cos(a),.66,-1.95-.402*math.sin(a),-.60+.402*math.cos(a),.7425,-1.95+.402*math.sin(a)) for a in(.25,.52,.785,1.05,1.32)]; Cy('table leg',-.60,-1.95,0,.70,.075); Cy('table foot',-.60,-1.95,0,.05,.20); soft.append([.60-.30,0,1.95-.30,.60+.30,.744,1.95+.30])
-    S('counter',.64,0,-3.62,1.3,cy,-2.87,1); S('counter 2',.64,0,-2.27,1.3,cy,-.66,1); S('sink front',.64,0,-2.88,.722,cy,-2.26,1); S('sink back',1.118,0,-2.88,1.3,cy,-2.26,1); S('sink',.7,0,-2.88,1.13,cy-.163,-2.26)
+    S('counter',.64,0,-3.62,1.3,cy,-2.87,1); S('counter 2',.64,0,-2.27,1.3,cy,-.66,1); S('sink front',.64,0,-2.88,.722,cy,-2.26,1); S('sink back',1.118,0,-2.88,1.3,cy,-2.26,1); S('sink',.7,0,-2.88,1.13,cy-.285,-2.26)
     S('burner',.865,cy,-1.255,1.075,cy+.0578,-1.045); S('burner 2',.96,cy,-1.445,1.08,cy+.0578,-1.325); S('stove',.70,cy,-1.50,1.16,cy+.014,-.92); S('spice shelf',1.13,1.27,-1.62,1.3,1.345,-.72); S('open shelf',.94,1.76,-1.47,1.3,1.835,-.52); S('uppers',.93,1.665,-2.91,1.3,2.18,-1.49); S('oven',.90,1.565,-3.57,1.3,1.98,-2.96); S('left shelf',-1.35,1.89,-3.55,-1.055,1.958,-.56); S('bracket',-1.47,1.235,-.66,-1.28,1.255,-.53)
     CUP='fruit_bowl'
 else:
@@ -90,6 +93,8 @@ else:
     z=-8.3; S('cab back',1.1,.9,z,2.5,2.1,z+.012); S('cab l',1.1,.92,z,1.165,2.06,z+.40); S('cab r',2.455,.92,z,2.51,2.06,z+.40); S('cab top',1.1,2.015,z,2.5,2.06,z+.40); S('cab floor',1.16,.90,z,2.46,.980,z+.37); S('cab shelf',1.16,1.23,z,2.46,1.29,z+.36); S('cab shelf 2',1.16,1.56,z,2.46,1.62,z+.36)
     Cy('jar',2.20,-6.95,0,2.5,.42); Cy('plinth',-.02,-6.22,c,c+.058,.205); S('pillar',-1.70,0,-8.3,-1.34,2.5,-8.04); S('pillar 2',2.5,0,-8.3,2.8,2.5,-8.0); S('box',2.69,1.15,-5.05,2.8,1.75,-4.62)
     CUP=None
+KHULL={d['n']:d['hull'] for d in KIT['drawers']}; KHULL.update({g:[[-.0225,-.0245,-.001,.0225,.0245,.007]] for w in KIT['switches'] for g in w['r']}); KHULL.update({'switch_'+w['n']:[[-.046,-.075,-.004,.046,.075,.008]] for w in KIT['switches']}); KHULL.update(drawer_holes=[],sink_basin=[])
+KITN={i for d in KIT['drawers'] for i in d['items']}; NOSH=KITN|set(KHULL)
 body=src[src.index('# ---------------------------------------------------------------- movable things'):src.index('# the flight computer: where')]
 def sw(a,b):
     global body
@@ -97,8 +102,8 @@ def sw(a,b):
 sw("if g in('room','window_c','window_l','window_r'): continue","if g in('room','window_b'): continue"); sw("np.where(z['back']==2,LI['braid'],LI[t_])","np.where(z['back']==2,LI['braid'],np.where(z['back']>=3,20+np.maximum(z['back'].astype(int),3)-3,LI[t_]))")
 sw("'velvet':'velvet'}","'velvet':'velvet','knit':'knit'}"); sw("if g=='door': M=np.eye(4); loc=W","slider=Gr['kind']=='slider'"); sw("g in('crate','trunk','door')","(slider or g.startswith(('case','top_case','lab_case')))"); sw("elif g!='door':","elif not slider:"); sw("or Gr['kind']=='hang': rec['hung']=1","or Gr['kind'] in('hang','picture'): rec['hung']=1")
 sw("if t_=='badges':","if sk=='notes': emit(n,'page',Pl,Nl,ao,255,0,0,1,0,15,np.stack([(1004+UV[:,0]*992)/2048,(1344+UV[:,1]*692)/2048],1),ex,F,g=g); cc.append(Pl); continue\n        if t_=='badges':")
-sw("keyboard_nav_keys=.12,orb_ring=.8).get(n,.8); lid=LAMP.get(g,5 if sk=='keys' else 15)","keyboard_nav_keys=.12,orb_ring=.8).get(n,.45 if sk=='light_vial' else .8); lid=LAMP.get(g,19)"); sw("not g.startswith(('armillary'","not g.startswith(('case','top_case','lab_case','armillary'"); sw("if g=='smoke_jar': rec['m'][12]-=.055\n","if g==CUP: rec['hull']=bowl(rec)\n    if g=='sample_dock': rec['hull']=[[-.10,0,-.10,.10,.038,.10],[-.075,.232,-.075,.075,.312,.075],[-.05,.31,-.05,.05,1.56,.05],[-.072,.03,-.060,-.053,.24,-.044],[.053,.03,-.060,.072,.24,-.044]]\n    if g=='analyser': rec['hull']=[[-.125,0,-.125,.125,.046,.115],[-.045,.04,-.11,.045,.36,-.068],[-.045,.318,-.11,.045,.366,.064],[-.034,.276,-.034,.034,.32,.034]]\n    if g.startswith('sample_') and g[7:].isdigit(): rec['hull']=[[0,0,0,.172,.037]]\n    if g.startswith('rack_'): w=rec['hi'][0]; rec['hull']=[[-w,0,-.03,w,.016,.03],[-w,0,-.03,-w+.012,.07,.03],[w-.012,0,-.03,w,.07,.03],[-w,.058,-.028,w,.07,-.018],[-w,.058,.018,w,.07,.028]]\n")
-sw("; dn+=1","; dn+=0 if g in('sample_1','sample_2','sample_3') else 1")   # the four canisters share one shadow
+sw("keyboard_nav_keys=.12,orb_ring=.8).get(n,.8); lid=LAMP.get(g,5 if sk=='keys' else 15)","keyboard_nav_keys=.12,orb_ring=.8).get(n,.45 if sk=='light_vial' else .8); lid=LAMP.get(g,2 if n.endswith('_strip') else 19)"); sw("not g.startswith(('armillary'","not g.startswith(('case','top_case','lab_case','armillary'"); sw("if g=='smoke_jar': rec['m'][12]-=.055\n","if g==CUP: rec['hull']=bowl(rec)\n    if g=='sample_dock': rec['hull']=[[-.10,0,-.10,.10,.038,.10],[-.075,.232,-.075,.075,.312,.075],[-.05,.31,-.05,.05,1.56,.05],[-.072,.03,-.060,-.053,.24,-.044],[.053,.03,-.060,.072,.24,-.044]]\n    if g=='analyser': rec['hull']=[[-.125,0,-.125,.125,.046,.115],[-.045,.04,-.11,.045,.36,-.068],[-.045,.318,-.11,.045,.366,.064],[-.034,.276,-.034,.034,.32,.034]]\n    if g.startswith('sample_') and g[7:].isdigit(): rec['hull']=[[0,0,0,.172,.037]]\n    if g in KHULL: rec['hull']=KHULL[g]\n    if g.startswith('rack_'): w=rec['hi'][0]; rec['hull']=[[-w,0,-.03,w,.016,.03],[-w,0,-.03,-w+.012,.07,.03],[w-.012,0,-.03,w,.07,.03],[-w,.058,-.028,w,.07,-.018],[-w,.058,.018,w,.07,.028]]\n")
+sw("; dn+=1","; dn+=0 if g in NOSH or g in('sample_1','sample_2','sample_3') else 1")   # the four canisters share one shadow
 def bowl(rec):   # a real hollow bowl, so the fruit sits inside it
     h=[[0,0,0,.014,.062]]; n=10
     for i in range(n):
@@ -110,6 +115,11 @@ def bowl(rec):   # a real hollow bowl, so the fruit sits inside it
 exec(body)
 for r in groups:
     if r.get('dec'): r['dec'][0]+=150 if RM=='G' else 200
+if RM=='L':
+    c_=[r['dec'][0] for r in groups if r['n']=='sample_1'][0]
+    for r in groups:
+        if r['n'] in KITN and r.get('dec'): r['dec'][0]=c_   # small things share one round shadow
+        elif r['n'] in KHULL: r.pop('dec',None)
 lamps=[]
 for g,p,i in LAMPS: P=read(p)[0]; M=np.array(G[g]['matrix']); c=((P.min(0)+P.max(0))/2-M[:3,3])@M[:3,:3]; lamps.append(dict(g=g,at=c.round(3).tolist(),r=round(float(np.ptp(P,axis=0).max()/2),3),id=i))
 halo=[]
@@ -118,5 +128,5 @@ for n,g in FIX.items():
     for q in range(k): p=P[lab==q]; halo.append([g,*((p.min(0)+p.max(0))/2).round(3).tolist(),*(np.ptp(p,axis=0)).round(3).tolist()])
 # the soft shadows join the cabin's on one taller sheet
 A=cv2.imread(T+'decals.png',0); sheet=np.full((1600,640),255,np.uint8); sheet[:len(A)]=A[:1600]; o_=960 if RM=='G' else 1280; sheet[o_:o_+320]=decal[:320]; cv2.imwrite(T+'decals.png',sheet); assert dn<=50,dn
-s_=RM.lower(); json.dump(dict(meshes=meshes,groups=groups,lamps=lamps,halo=halo,stat=stat,soft=soft,tri=tri),open(C+f'out/man_{s_}.json','w'),separators=(',',':')); open(C+f'out/geo_{s_}.bin','wb').write(b''.join(buf)+b''.join(idx)); json.dump(dict(v=vn,i=inn),open(C+f'out/geo_{s_}.json','w'))
+s_=RM.lower(); json.dump(dict(meshes=meshes,groups=groups,lamps=lamps,halo=halo,stat=stat,soft=soft,tri=tri,**({'kit':dict(drawers=KIT['drawers'],switches=KIT['switches'])} if RM=='L' else {})),open(C+f'out/man_{s_}.json','w'),separators=(',',':')); open(C+f'out/geo_{s_}.bin','wb').write(b''.join(buf)+b''.join(idx)); json.dump(dict(v=vn,i=inn),open(C+f'out/geo_{s_}.json','w'))
 print('verts',vn,'tris',inn//3,'meshes',len(meshes),'groups',len(groups),'decals',dn,'MB',(vn*28+inn*2)/1e6)

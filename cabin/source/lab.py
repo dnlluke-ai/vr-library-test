@@ -246,4 +246,8 @@ def canister(n,c):
     c=v3(*c); grp(n,{n+'_metal':(J(lathe([(0,0),(.034,0),(.037,.004),(.037,.024),(.0345,.028),(.0345,.034),(.030,.036),(0,.036)],c,28),lathe([(0,.131),(.030,.131),(.0345,.133),(.0345,.139),(.037,.143),(.037,.158),(.033,.164),(.016,.166),(.014,.172),(0,.172)],c,28),*[tube([c+v3(.0325*cos(a),.030,.0325*sin(a)),c+v3(.0325*cos(a),.137,.0325*sin(a))],.0024,6,1) for a in np.arange(3)*2*pi/3+.5],tube([c+v3(.018*cos(a),.168+.020*sin(a),0) for a in np.linspace(0,pi,9)],.0032,6,2)),'metal','#9a938c'),
      n+'_trim':(J(torus(c+v3(0,.014,0),.0372,.0018,'y',28,5),torus(c+v3(0,.151,0),.0372,.0018,'y',28,5)),'copper','#c08a48'),n+'_glass':(lathe([(.0295,.036),(.0295,.131)],c,24),'glass_warm','#dff4ff')})
 for i in range(4): canister(f'sample_{i+1}',(-1.64+.11*i,CT,-7.84))
+def ball_(x,y,z,r,n=10): return lathe([(r*sin(pi*i/n),-r*cos(pi*i/n)) for i in range(n+1)],(x,y,z),14)
+def crag_(r):
+    T=ball_(0,r*.8,0,r,7); k=np.round(T*1e5); return T*(1+.22*np.sin(T[...,:1]*190+T[...,1:2]*130)+.14*np.cos(T[...,2:]*240))*v3(1,.85,1)
+exec(open('/home/claude/cabin/src/kit.py').read())
 json.dump(dict(objects=[OB[n] for n in order],groups=GR,photo=IMG),open(B+'objects.json','w')); print(len(order),'parts',sum(o.get('tris',0) for o in OB.values()),'tris',len(GR),'groups'); print(sorted([(o.get('tris',0),o['name']) for o in OB.values()])[-14:])

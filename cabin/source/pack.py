@@ -30,6 +30,21 @@ def read(n):
         elif k=='vt': U.append(l.split()[1:3])
         elif k=='f ': F.append([int(q.split('/')[0])-1 for q in l.split()[1:4]])
     return np.array(V,float),np.array(N,float),(np.array(U,float) if U else None),np.array(F)
+KIT=json.load(open(C+'out/kit.json')); CUTB=[np.array([np.min(c,0),np.max(c,0)]) for q in KIT['cuts'] for c in q]
+def gone(n,c,nn):   # c: middle of each triangle where it stands in the ship, nn: which way it faces
+    k=np.zeros(len(c),bool); w=c*np.array([-1,1,-1])
+    if n in('g_doors','g_strips','g_strip_mounts','g_pulls','l_fronts','l_mounts','l_bars','desk_doors','desk_handles'):
+        for a in CUTB: k|=((w>a[0]-.001)&(w<a[1]+.001)).all(1)
+    if n=='g_sink': k[:]=True
+    if n=='g_counter_top': k|=(np.abs(nn[:,1])>.9)&(c[:,1]<.872)   # a hidden sheet that ran straight across the sink
+    if n=='g_counter_body': k|=(np.abs(nn[:,1])>.9)&(c[:,1]>.6)
+    return k
+read0=read
+def read(n):
+    P,N,U,F=read0(n)
+    if n in('g_doors','g_strips','g_strip_mounts','g_pulls','l_fronts','l_mounts','l_bars','desk_doors','desk_handles','g_sink','g_counter_body','g_counter_top'):
+        t=P[F]; c=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); F=F[~gone(n,t.mean(1),c/(np.linalg.norm(c,axis=1,keepdims=True)+1e-12))]
+    return P,N,U,F
 def comps(P,F):
     key=np.unique(np.round(P,4),axis=0,return_inverse=True)[1].reshape(-1); f=key[F]; m=key.max()+1
     a=coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(m,m)); k,lab=connected_components(a,directed=False); return k,lab[key]
@@ -60,6 +75,9 @@ def wear(t3,sk):   # t3: triangles (n,3,3) -> 1 on narrow bevel strips
     return ((h<.024)&(l.max(1)>.035)&tilt).astype(float)
 # ---------------------------------------------------------------- the fixed room
 Z=np.load(O+'room.npz',allow_pickle=True); P3=Z['P'].astype(float); P3=np.stack([P3[...,0],P3[...,2],-P3[...,1]],-1); U3=Z['U']; pt=Z['part']; names=[str(n) for n in Z['names']]
+_f=np.cross(P3[:,1]-P3[:,0],P3[:,2]-P3[:,0]); _f/=np.linalg.norm(_f,axis=1,keepdims=True)+1e-12; _k=np.ones(len(P3),bool)
+for _i,_n in enumerate(names): _m=pt==_i; _k[_m]=~gone(_n,P3[_m].mean(1),_f[_m])
+P3,U3,pt=P3[_k],U3[_k],pt[_k]
 fn=np.cross(P3[:,1]-P3[:,0],P3[:,2]-P3[:,0]); fl=np.linalg.norm(fn,axis=1); ok=fl>1e-10; P3,U3,pt,fn,fl=P3[ok],U3[ok],pt[ok],fn[ok],fl[ok]; fu=fn/fl[:,None]
 ok=~np.isin(pt,[i for i,n in enumerate(names) if n=='airlock']); P3,U3,pt,fn,fl,fu=P3[ok],U3[ok],pt[ok],fn[ok],fl[ok],fu[ok]   # the stub behind the door is now a real room
 key=np.unique(np.concatenate([np.round(P3.reshape(-1,3),4),np.repeat(pt,3)[:,None]],1),axis=0,return_inverse=True)[1].reshape(-1); cn=np.repeat(np.arange(len(P3)),3); N3=np.zeros((len(key),3)); o=np.argsort(key); s=np.r_[0,np.flatnonzero(np.diff(key[o]))+1,len(o)]
