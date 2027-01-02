@@ -1,0 +1,13 @@
+// thinner index lists for the heavy meshes: step 1 is for about arm's length and beyond, step 2 for across the room
+import fs from 'fs';import {MeshoptSimplifier as M} from '/home/claude/app/node_modules/meshoptimizer/meshopt_simplifier.js';import {MeshoptEncoder as E} from '/home/claude/app/node_modules/meshoptimizer/meshopt_encoder.js'
+await M.ready;await E.ready;const C='/home/claude/cabin/out/',out={},bin=[];let at=0
+for(const x of['','_g','_l','_e']){const man=JSON.parse(fs.readFileSync(C+`man${x}.json`)),geo=JSON.parse(fs.readFileSync(C+`geo${x}.json`)),b=fs.readFileSync(C+`geo${x}.bin`),B=b.buffer.slice(b.byteOffset,b.byteOffset+b.length);let a0=0,a1=0,a2=0
+man.meshes.forEach((m,mi)=>{if(m.i[1]<1500||!/^(obj|cloth|gem|plant)$/.test(m.k))return;const n=m.v[1],o=m.v[0]*28,a=new Int16Array(B,o,n*14),s=new Int8Array(B,o,n*28),u=new Uint8Array(B,o,n*28),w=new Uint16Array(B,o,n*14),P=new Float32Array(n*3),A=new Float32Array(n*7),cl=m.k==='cloth'||m.k==='fur'
+let G;if(cl){const g=man.groups.find(g=>g.n===m.g),R=g.nw+1,p=(i,j)=>{const k=(i*R+j)*3;return[g.grid[k],g.grid[k+1],g.grid[k+2]]};let lx=0,ly=0;for(let i=0;i<g.ns;i++)lx+=Math.hypot(...p(i,g.nw>>1).map((v,k)=>v-p(i+1,g.nw>>1)[k]));for(let j=0;j<g.nw;j++)ly+=Math.hypot(...p(g.ns>>1,j).map((v,k)=>v-p(g.ns>>1,j+1)[k]));G=[lx,ly]}
+for(let i=0;i<n;i++){for(let j=0;j<3;j++){P[i*3+j]=a[i*14+j]*m.q;A[i*7+j]=s[i*28+8+j]/127}for(let j=0;j<4;j++)A[i*7+3+j]=u[i*28+12+j]/255
+ if(cl){const X=w[i*14+12]/65535*G[0],Y=w[i*14+13]/65535*G[1],ox=P[i*3],oy=P[i*3+1],oz=P[i*3+2];P[i*3]=X+ox;P[i*3+1]=oy+.018*Math.sin(X*26)*Math.cos(Y*26);P[i*3+2]=Y-oz}}
+const K=cl?new Uint8Array(n):null;if(K)for(let i=0;i<n;i++){const U=w[i*14+12]/65535,Q=w[i*14+13]/65535;K[i]=m.n!=='rug'&&(U<.015||U>.985||Q<.015||Q>.985||Math.abs(a[i*14]*m.q)>.05||Math.abs(a[i*14+2]*m.q)>.05)?1:0}
+const ix=new Uint32Array(new Uint16Array(B,geo.v*28+m.i[0]*2,m.i[1])),sc=M.getScale(P,3),wn=(cl?.0025:.005)/sc,wc=.006/sc,L=[];
+for(const e of cl?[.0035,.007]:[.0016,.005]){const[q]=M.simplifyWithAttributes(ix,P,3,A,7,[wn,wn,wn,wc,wc,wc,wc],K,0,e/sc,[]);const[rm]=E.reorderMesh(q,true,false);const inv=new Uint32Array(n);rm.forEach((v,i)=>{if(v!==0xffffffff)inv[v]=i});const r=new Uint16Array(q.length);for(let i=0;i<q.length;i++)r[i]=inv[q[i]];L.push(r)}
+a0+=ix.length/3;a1+=L[0].length/3;a2+=L[1].length/3;if(ix.length>15000)console.log(m.n,ix.length/3,L.map(r=>r.length/3).join(' '));const e=[];for(const r of L)if(r.length<ix.length*.8){e.push([at,r.length]);at+=r.length;bin.push(Buffer.from(r.buffer))}else e.push(0);if(e[0]||e[1])out[x+mi]=e});console.log(x||'cabin',a0,a1,a2)}
+fs.writeFileSync(C+'lod.json',JSON.stringify(out));fs.writeFileSync(C+'lod.bin',Buffer.concat(bin));console.log('bytes',at*2)
