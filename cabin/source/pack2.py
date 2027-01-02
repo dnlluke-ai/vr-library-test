@@ -93,7 +93,7 @@ else:
     z=-8.3; S('cab back',1.1,.9,z,2.5,2.1,z+.012); S('cab l',1.1,.92,z,1.165,2.06,z+.40); S('cab r',2.455,.92,z,2.51,2.06,z+.40); S('cab top',1.1,2.015,z,2.5,2.06,z+.40); S('cab floor',1.16,.90,z,2.46,.980,z+.37); S('cab shelf',1.16,1.23,z,2.46,1.29,z+.36); S('cab shelf 2',1.16,1.56,z,2.46,1.62,z+.36)
     Cy('jar',2.20,-6.95,0,2.5,.42); Cy('plinth',-.02,-6.22,c,c+.058,.205); S('pillar',-1.70,0,-8.3,-1.34,2.5,-8.04); S('pillar 2',2.5,0,-8.3,2.8,2.5,-8.0); S('box',2.69,1.15,-5.05,2.8,1.75,-4.62)
     CUP=None
-KHULL={d['n']:d['hull'] for d in KIT['drawers']}; KHULL.update({g:[[-.0225,-.0245,-.001,.0225,.0245,.007]] for w in KIT['switches'] for g in w['r']}); KHULL.update({'switch_'+w['n']:[[-.046,-.075,-.004,.046,.075,.008]] for w in KIT['switches']}); KHULL.update(drawer_holes=[],sink_basin=[])
+KHULL={d['n']:d['hull'] for d in KIT['drawers']}; KHULL.update({g:[[-.0225,-.0245,-.001,.0225,.0245,.007]] for w in KIT['switches'] for g in w['r']}); KHULL.update({'switch_'+w['n']:[[-.046,-.075,-.004,.046,.075,.008]] for w in KIT['switches']}); KHULL.update(drawer_holes=[],sink_basin=[]); KHULL.update({f'slide_{k}':[[-.0195,0,-.003,.0195,.105,.003]] for k in range(19)}); KHULL.update(slide_rack=[[-.06,0,-.14,.06,.036,.14]])
 KITN={i for d in KIT['drawers'] for i in d['items']}; NOSH=KITN|set(KHULL)
 body=src[src.index('# ---------------------------------------------------------------- movable things'):src.index('# the flight computer: where')]
 def sw(a,b):

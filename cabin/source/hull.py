@@ -13,14 +13,14 @@ def add(T,col,lay='rust',tile=1.1,rough=.7,metal=.15,em=0,edge=None,smooth=0,mir
     if mir: M=(T*np.array([-1,1,1]))[:,::-1]; PIECES.append((M,c[:,::-1],lay,tile,rough,metal,em,e[:,::-1],smooth))
 WH,WH2,OR,DK,DK2,GR,CU='#b3aba0','#a49b90','#b5561c','#34322f','#232220','#6b655e','#7a4a2c'
 # ---------------------------------------------------------------- the shape: rings of seven points a side
-ST=[(-7.80,[(.98,.66),(1.42,.655),(1.86,.63),(2.14,.54),(2.16,.24),(1.74,-.02),(1.05,-.08)]),
- (-6.75,[(1.02,1.18),(1.46,1.16),(1.98,1.09),(2.44,.90),(2.52,.22),(2.22,-.74),(1.4,-1.18)]),
- (-5.55,[(1.06,2.80),(1.46,2.76),(2.08,2.48),(2.96,.92),(3.04,.22),(2.64,-.86),(1.6,-1.25)]),
- (-3.90,[(1.20,3.38),(1.82,3.22),(2.50,2.64),(3.22,.92),(3.30,.22),(2.88,-.86),(1.7,-1.26)]),
- (-2.90,[(1.25,3.44),(1.92,3.26),(2.62,2.65),(3.34,.92),(3.42,.22),(2.94,-.87),(1.72,-1.28)]),
- (-.35,[(1.32,3.46),(2.08,3.27),(2.84,2.66),(3.54,.92),(3.60,.22),(3.0,-.90),(1.75,-1.30)])]
+ST=[(-6.05,[(.98,.60),(1.42,.595),(1.86,.57),(2.14,.50),(2.16,.20),(1.74,-.06),(1.05,-.12)]),
+ (-5.00,[(1.04,1.00),(1.48,.98),(2.00,.92),(2.46,.76),(2.54,.14),(2.24,-.78),(1.4,-1.20)]),
+ (-3.95,[(1.10,2.84),(1.50,2.80),(2.12,2.50),(2.98,.84),(3.06,.18),(2.66,-.86),(1.6,-1.25)]),
+ (-2.60,[(1.20,3.38),(1.82,3.22),(2.50,2.64),(3.20,.88),(3.28,.20),(2.86,-.86),(1.7,-1.26)]),
+ (.40,[(1.26,3.45),(1.96,3.26),(2.68,2.66),(3.38,.92),(3.46,.22),(2.95,-.87),(1.73,-1.28)]),
+ (2.90,[(1.32,3.46),(2.08,3.27),(2.84,2.66),(3.54,.92),(3.60,.22),(3.0,-.90),(1.75,-1.30)])]
 B0=[(1.70,3.18),(2.48,2.98),(3.22,2.40),(3.64,1.00),(3.64,.10),(2.98,-.98),(1.70,-1.36)]; RC=[(x*1.03+.02,(y-1)*(1.16 if y>1 else 1.06)+1.0) for x,y in B0]; RC2=[(x*1.02,(y-1)*1.02+1) for x,y in B0]
-BODY=[(.30,B0),(7.85,B0),(8.75,B0)]; T1=[(x*.955,(y-1)*.955+1) for x,y in B0]; T2=[(x*.97,(y-1)*.97+1) for x,y in B0]; T3=[(x*.86,(y-1)*.84+.95) for x,y in B0]; T4=[(x*.70,(y-1)*.68+.95) for x,y in B0]
+BODY=[(3.50,B0),(7.85,B0),(8.75,B0)]; T1=[(x*.955,(y-1)*.955+1) for x,y in B0]; T2=[(x*.97,(y-1)*.97+1) for x,y in B0]; T3=[(x*.86,(y-1)*.84+.95) for x,y in B0]; T4=[(x*.70,(y-1)*.68+.95) for x,y in B0]
 lerp=lambda a,b,t:a+(b-a)*t
 def patch(A,B,i,j,side=1):   # a flat-ish strip of hull: u runs aft, v runs from point i down to point j
     za,Pa=A; zb,Pb=B; a0,a1,b0,b1=[np.array([side*p[0],p[1],z]) for p,z in((Pa[i],za),(Pa[j],za),(Pb[i],zb),(Pb[j],zb))]
@@ -61,8 +61,8 @@ def skin(A,B,i,j,col=WH,mx=1.15,h=(.018,.045),holes=(),side=(1,-1),seed=0,cut_v=
             o=[]; split(*r,P[2],P[3],mx,o,g)
             for q in o:
                 c=col(q,P,sd) if callable(col) else col; plate(P,*q,h=g.uniform(*h),col=c,**k)
-def under(A,B,i,j,d=-.05,col=DK2,holes=(),fl=1):   # dark structure behind the plates
-    for sd in(1,-1):
+def under(A,B,i,j,d=-.05,col=DK2,holes=(),fl=1,side=(1,-1)):   # dark structure behind the plates
+    for sd in side:
         f,n,Lu,Lv=patch(A,B,i,j,sd); cu=sorted({0.,1.,*[a for h in holes for a in(h[0],h[2])]}); cv=sorted({0.,1.,*[a for h in holes for a in(h[1],h[3])]}); T=[]
         for a,b in zip(cu[:-1],cu[1:]):
             for c,e in zip(cv[:-1],cv[1:]):
@@ -93,7 +93,7 @@ for k in range(5):
         P=patch(S[k],S[k+1],3,4,sd); N=max(1,round(P[2]/1.15)); 
         for a in range(N):
             u0,u1=a/N,(a+1)/N; plate(P,u0,0,u1,.30,col=WH); plate(P,u0,.30,u1,.70,col=OR if (k*3+a)%7!=5 else '#8f4a22',h=.034); plate(P,u0,.70,u1,1,col=WH2)
-    under(S[k],S[k+1],3,4,d=-.05 if k else -.14); band(k,4,5,col=(lambda q,P,sd:WH if rs.random()<.86 else WH2) if k else white,mx=1.6); band(k,5,6,col=lambda q,P,sd:DK if rs.random()<.6 else GR,mx=1.0)
+    under(S[k],S[k+1],3,4,d=-.05 if k else -.14); band(k,4,5,col=(lambda q,P,sd:WH if rs.random()<.86 else WH2) if k else white,mx=1.6,**({} if k else dict(cell=.09))); band(k,5,6,col=lambda q,P,sd:DK if rs.random()<.6 else GR,mx=1.0)
 def flatcap(pts_a,pts_b,col,lay='rust',mx=1.0,h=.03,up=1):   # the middle strip across the top or the belly between two stations
     (za,a),(zb,b)=pts_a,pts_b; f=lambda u,v:np.array([lerp(-lerp(a[0],b[0],u),lerp(a[0],b[0],u),v),lerp(a[1],b[1],u),lerp(za,zb,u)]); n=np.cross(f(1,.5)-f(0,.5),f(.5,1)-f(.5,0)); n/=np.linalg.norm(n); n=n if n[1]*up>0 else -n; P=(f,n,np.linalg.norm(f(1,.5)-f(0,.5)),a[0]+b[0]); o=[]; split(0,0,1,1,P[2],P[3],mx,o,np.random.default_rng(int(za*13)%991)); [plate(P,*q,h=rs.uniform(.015,h+.015),col=col if isinstance(col,str) else col()) for q in o]; q=[f(u,v)-n*.05 for u,v in((0,0),(1,0),(1,1),(0,1))]; add(orient([[q[0],q[1],q[2]],[q[0],q[2],q[3]]],n)[0],DK2,'metal',.6,.9,.3); return P
 TOP={}
@@ -125,32 +125,32 @@ a0,a1=pt(1,0),pt(2,0); al,ar=pt(1,0,-1),pt(2,0,-1)
 frame([mid_(al,a0,.5)+np.array([.03,0,0]),mid_(al,a0,1.),mid_(a0,a1,.97),mid_(ar,a1,.5)+np.array([.03,0,0])*1]); frame([mid_(al,a0,.5)-np.array([.03,0,0]),mid_(al,a0,0.),mid_(al,ar,.97),mid_(ar,a1,.5)-np.array([.03,0,0])])
 for s in(1,-1):
     p=lambda k,i:pt(k,i,s); frame([p(1,0),p(1,2),p(2,2),p(2,0)],w=.10)      # slanted quarter pane
-    up=np.array([0,.07,0]); q1,q2=p(1,2),p(1,3); frame([mid_(p(1,2),p(1,3),.25)+np.array([0,0,.06]),p(2,2),mid_(p(2,2),p(3,2),.93),mid_(p(2,3),p(3,3),.97)+up,p(2,3)+up,mid_(p(1,3),p(2,3),.12)+up],w=.105,d=.10)   # one big side pane
+    up=np.array([0,.07,0]); q1,q2=p(1,2),p(1,3); frame([mid_(p(1,2),p(1,3),.25)+np.array([0,0,.06]),p(2,2),mid_(p(2,2),p(3,2),.60),mid_(p(2,3),p(3,3),.66)+up,p(2,3)+up,mid_(p(1,3),p(2,3),.12)+up],w=.105,d=.10)   # one big side pane
     P=patch(S[1],S[2],2,3,s); plate(P,0,.93,1,1,col=WH,h=.05)
 # side windows in the sloped wall behind: (station, u0,v0,u1,v1)
-WIN=[(2,0,0,.96,.965),(3,.12,.10,.80,.86),(4,.03,.08,.60,.88)]
+GW=(.16,.19,.93,.93)   # the galley's own window, starboard side only
 for k in(2,3,4):
-    H_=[w[1:] for w in WIN if w[0]==k]; skin(S[k],S[k+1],2,3,col=lambda q,P,sd:WH if rs.random()<.86 else WH2,mx=1.2,holes=H_,seed=k); under(S[k],S[k+1],2,3,holes=H_)
-    [under(S[k],S[k+1],i,i+1,d=-.10,col='#6a4c34',holes=H_ if i==2 else (),fl=-1) for i in range(4)]
-    for u0,v0,u1,v1 in (H_ if k>2 else ()):
-        for s in(1,-1):
-            f,n,Lu,Lv=patch(S[k],S[k+1],2,3,s); c=.07/Lu; e=.07/Lv; frame([f(u,v) for u,v in((u0+c,v0),(u1-c,v0),(u1,v0+e),(u1,v1-e),(u1-c,v1),(u0+c,v1),(u0,v1-e),(u0,v0+e))],w=.075,d=.10)
-# what you can see through the glass: a warm, cluttered deck
-def deck():
-    W='#8a5a34'; fl=[(-6.70,2.20),(-5.55,2.84),(-3.9,3.08),(-.42,3.34)]
-    for (za,xa),(zb,xb) in zip(fl[:-1],fl[1:]): q=[(-xa,.34,za),(xa,.34,za),(xb,.34,zb),(-xb,.34,zb)]; add(orient([[q[0],q[1],q[2]],[q[0],q[2],q[3]]],np.array([0,1,0]))[0],'#5a4030','floor',1,.8,0); add(J(*[orient([[(s*xa,.33,za),(s*xb,.33,zb),(s*xb,.64,zb)],[(s*xa,.33,za),(s*xb,.64,zb),(s*xa,.60,za)]],np.array([-s,0,0]))[0] for s in(1,-1)]),'#4a3022','rust',.9,.8,0)
-    add(box(-1.7,2.50,-4.9,1.7,2.56,-.42,0),'#4a3626','rust',1,.8,0); add(box(-2.5,-.1,-.46,2.5,2.44,-.40,0),'#6a4a32','rust',.9,.8,0); add(J(box(-.05,.3,-3.2,.05,2.5,-.42,0)),'#54392a','rust',.9,.8,0)
-    q=np.random.default_rng(5)
-    for s in(1,-1):
-        add(J(*[box(min(s*.35,s*1.15),.34,z,max(s*.35,s*1.15),.34+h,z+d,.03) for z,d,h in((-6.05,.7,.62),(-5.0,.8,.72),(-3.7,1.0,.66),(-2.4,1.0,.60),(-1.1,.6,1.0))]),W,'wood',.5,.7,0); add(J(*[box(min(s*.06,s*.34),y,z,max(s*.06,s*.34),y+.04,z+1.1,.005) for y in(1.35,1.75,2.1) for z in(-3.0,-1.7)]),W,'wood',.5,.7,0)
-        for _ in range(46): z=q.uniform(-3,-.7); y=q.choice([1.39,1.79,2.14]); w=q.uniform(.03,.09); h=q.uniform(.08,.24); x=q.uniform(.10,.28); add(box(s*x-w/2,y,z-w/2,s*x+w/2,y+h,z+w/2,.004),q.choice(['#a8502c','#c89a5a','#5a6a4a','#d8b070','#6a3a2c','#4a5a6a']),'cover',.3,.8,0)
-        for z in(-4.7,-3.3,-2.0): add(lathe([(0,0),(.05,0),(.055,.02),(.05,.10),(.075,.14),(.09,.24),(.06,.33),(0,.35)],(s*.75,1.0 if z>-4.5 else 1.06,z),14),'#ffb858','plastic',1,.5,0,3,smooth=1)
-        for z in(-4.3,-2.7,-1.1): add(box(s*.95-.35,2.455,z-.10,s*.95+.35,2.495,z+.10,.004),'#ffc070','plastic',1,.5,0,3)
-        for z in(-5.75,-2.9): 
-            for i in range(15): a=q.uniform(0,6.28); L=q.uniform(.22,.48); r=q.uniform(.10,.30); c=v3(s*.80,.96 if z<-3 else 1.0,z); add(np.concatenate([tube([c,c+v3(r*.5*cos(a),L*.7,r*.5*sin(a)),c+v3(r*cos(a),L*.85,r*sin(a))],.014,4,2)]),'#4a7a34','leaf',1,.7,0)
-        add(J(box(s*.9-.28,.34,-5.95,s*.9+.28,.75,-5.5,.06),box(s*.9-.26,.75,-5.55,s*.9+.26,1.45,-5.42,.05)),'#5a3422','leather',.4,.6,0)
-    add(J(box(-1.25,.34,-6.55,1.25,.98,-6.15,.05)),DK,'metal',.5,.7,.2); add(J(*[box(-1.05+i*.42,.985,-6.5,-1.05+i*.42+.30,1.015,-6.22,.006) for i in range(6)]),'#ffb050','plastic',1,.5,0,3)
-OFF=(0,.30,0); deck(); OFF=(0,0,0)
+    for sd in(1,-1):
+        H_=[(0,0,.64,.965)] if k==2 else [GW] if k==4 and sd>0 else []
+        skin(S[k],S[k+1],2,3,col=lambda q,P,sd:WH if rs.random()<.86 else WH2,mx=1.2,holes=H_,seed=k,side=(sd,)); under(S[k],S[k+1],2,3,holes=H_,side=(sd,)); under(S[k],S[k+1],2,3,d=-.10,col='#5a4232',holes=H_,fl=-1,side=(sd,))
+    [under(S[k],S[k+1],i,i+1,d=-.10,col='#5a4232',fl=-1) for i in(0,1,3,4,5)]
+[under(S[1],S[2],i,i+1,d=-.10,col='#4a382c',fl=-1) for i in(3,4,5)]
+f,n,Lu,Lv=patch(S[4],S[5],2,3,1); c,e=.07/Lu,.07/Lv; u0,v0,u1,v1=GW; HO=[f(u,v) for u,v in((u0+c,v0),(u1-c,v0),(u1,v0+e),(u1,v1-e),(u1-c,v1),(u0+c,v1),(u0,v1-e),(u0,v0+e))]; frame(HO,w=.075,d=.10)
+# closed shutters where there is no window inside
+for k,u,w,sd in((3,.30,1.05,1),(3,.72,1.05,1),(3,.30,1.05,-1),(3,.72,1.05,-1),(4,.52,1.6,-1)):
+    Q=patch(S[k],S[k+1],2,3,sd); h=1.25; add(onp(Q,J(pz(cut(-w/2,-h/2,w/2,h/2,.10),.0,.085,.02)),u,.48),DK,'metal',.5,.55,.3); add(onp(Q,J(*[box(-w/2+.09,-h/2+.10+i*.15,.08,w/2-.09,-h/2+.10+i*.15+.125,.115,.018) for i in range(7)]),u,.48),GR,'rust',.8,.6,.35)
+quad=lambda a,b,c,d,col,n,lay='rust',em=0:add(orient([[a,b,c],[a,c,d]],np.array(n,float))[0],col,lay,.9,.8,0,em)
+# the galley window sits deep in the hull: a lined well from the outer frame in to the glass
+IN=[(1.53,1.94,.83),(1.53,1.94,2.62),(1.50,.92,2.62),(1.50,.92,.83)]; OU=[f(u0,v0),f(u1,v0),f(u1,v1),f(u0,v1)]; IN=[np.array(q) for q in IN]
+for a,n in((0,(0,-1,0)),(1,(0,0,-1)),(2,(0,1,0)),(3,(0,0,1))): b=(a+1)%4; quad(OU[a]-np.array([.05,0,0]),OU[b]-np.array([.05,0,0]),IN[b],IN[a],'#c09a78',n)
+add(J(box(1.62,1.90,.90,1.68,1.93,2.55,.005),box(2.45,2.10,.86,2.53,2.14,2.62,.005),box(1.62,.96,.90,1.68,.985,2.55,.005),box(1.70,1.1,2.60,1.76,1.85,2.625,.005),box(1.70,1.1,.825,1.76,1.85,.85,.005)),'#ffb868','plastic',1,.5,0,3)
+# the window bay: floor, header and the walls either side of the real cabin
+quad((-2.45,.52,-5.0),(2.45,.52,-5.0),(2.98,.52,-3.05),(-2.98,.52,-3.05),'#4a3a2e',(0,1,0),'floor'); add(orient([[(-2.1,2.30,-3.86),(2.1,2.30,-3.86),(2.0,2.46,-3.9)],[(-2.1,2.30,-3.86),(2.0,2.46,-3.9),(1.4,2.72,-3.93)],[(-2.1,2.30,-3.86),(1.4,2.72,-3.93),(-1.4,2.72,-3.93)],[(-2.1,2.30,-3.86),(-1.4,2.72,-3.93),(-2.0,2.46,-3.9)]],np.array([0,0,-1.]))[0],'#4a3a2e','rust',.9,.8,0)
+for s_ in(1,-1): quad((s_*2.13,-.2,-3.06),(s_*2.95,-.2,-3.06),(s_*3.0,.85,-3.06),(s_*2.13,.85,-3.06),'#4a3a2e',(0,0,-1)); quad((s_*2.13,.85,-3.06),(s_*3.0,.85,-3.06),(s_*2.30,2.50,-3.06),(s_*2.13,2.50,-3.06),'#4a3a2e',(0,0,-1)); add(box(min(s_*2.2,s_*2.24),.62,-3.12,max(s_*2.2,s_*2.24),2.2,-3.08,.005),'#ffb868','plastic',1,.5,0,3)
+add(J(box(-1.9,2.34,-3.96,1.9,2.37,-3.92,.005)),'#ffb868','plastic',1,.5,0,3)
+def slab(z,Pa,d,col):   # a solid wall right across the ship
+    R=[(x,y) for x,y in Pa]+[(-x,y) for x,y in Pa[::-1]]; a=sum(R[i][0]*R[(i+1)%len(R)][1]-R[(i+1)%len(R)][0]*R[i][1] for i in range(len(R))); R=R if a>0 else R[::-1]; add(orient(np.array([[(*R[a],z),(*R[b],z),(*R[c],z)] for a,b,c in ear(np.array(R))],float),np.array([0,0,d]))[0],col,'rust',.9,.8,.1)
+SL=[(x*.985,(y-1)*.985+1) for x,y in B0]; slab(3.86,SL,-1,'#4a3a2e'); slab(3.90,SL,1,DK2); slab(8.6,SL,1,DK2); slab(12.98,[(x*.99,(y-1)*.99+.95) for x,y in T4],1,DK2); slab(12.9,T4,-1,DK2)
 # ---------------------------------------------------------------- collar, main body, tail
 def ringsec(z0,z1,Pa,Pb,col,mx=1.1,h=(.02,.05),skip=(),seed=0,holes={}):
     A,B=(z0,Pa),(z1,Pb)
@@ -162,17 +162,18 @@ def face(z,Pa,Pb,d,col=GR):   # the step where one ring of hull meets another; d
     L=[]
     for s in(1,-1):
         for i in range(6): a,b,c,e=[np.array([s*q[0],q[1],z]) for q in(Pa[i],Pa[i+1],Pb[i],Pb[i+1])]; L+=[[a,b,e],[a,e,c]]
-    for i in(0,6): a,b,c,e=[np.array([x,y,z]) for x,y in((Pa[i][0],Pa[i][1]),(-Pa[i][0],Pa[i][1]),(Pb[i][0],Pb[i][1]),(-Pb[i][0],Pb[i][1]))]; L+=[[a,b,e],[a,e,c]]
+    for i in(0,6):   # in short pieces, so a corner hidden inside an engine does not darken the whole step
+        for k in range(8): t0,t1=1-k/4,1-(k+1)/4; a,b,c,e=[np.array([x,y,z]) for x,y in((Pa[i][0]*t0,Pa[i][1]),(Pa[i][0]*t1,Pa[i][1]),(Pb[i][0]*t0,Pb[i][1]),(Pb[i][0]*t1,Pb[i][1]))]; L+=[[a,b,e],[a,e,c]]
     add(orient(L,np.array([0,0,d]))[0],col,'rust',.9,.75,.2,edge=np.full((len(L),3),.07))
 g_=lambda w,a=.8,b=WH2:(lambda q,P,sd:w if rs.random()<a else b); S5=S[5][1]; zero=[(x*.5,(y-1)*.5+1) for x,y in B0]
-face(-.35,RC,S5,-1,DK); ringsec(-.35,.30,RC,RC,{0:g_(WH),1:g_(WH),2:g_(WH),3:g_(OR,1),4:g_(WH2),5:g_(DK)},mx=.95,seed=6); face(.30,RC,B0,1,DK2)
+face(2.90,RC,S5,-1,DK); ringsec(2.90,3.50,RC,RC,{0:g_(WH),1:g_(WH),2:g_(WH),3:g_(OR,1),4:g_(WH2),5:g_(DK)},mx=.95,seed=6); face(3.50,RC,B0,1,DK2)
 A_=BODY[0]; B_=BODY[1]
 skin(A_,B_,0,1,col=g_(WH,.6,GR),mx=1.5,seed=7); skin(A_,B_,1,2,col=g_(WH,.5,DK),mx=1.5,seed=7,holes=[(.06,.16,.46,.86),(.52,.16,.72,.86)]); skin(A_,B_,2,3,col=g_(WH,.93,WH2),mx=1.55,seed=7,h=(.022,.034)); skin(A_,B_,4,5,col=g_(WH,.6,GR),mx=1.25,seed=7); skin(A_,B_,5,6,col=g_(DK,.7,GR),mx=1.2,seed=7)
 for i in range(6): under(A_,B_,i,i+1)
 flatcap((A_[0],B0[0]),(B_[0],B0[0]),lambda:GR if rs.random()<.6 else DK,mx=1.2); flatcap((A_[0],B0[6]),(B_[0],B0[6]),lambda:DK,mx=1.2,up=-1)
 for s in(1,-1):
     P=patch(A_,B_,3,4,s)
-    for a in range(7): plate(P,a/7,0,(a+1)/7,.34,col=WH); plate(P,a/7,.34,(a+1)/7,.74,col=OR if a!=4 else '#8f4a22',h=.036); plate(P,a/7,.74,(a+1)/7,1,col=WH2)
+    for a in range(5): plate(P,a/5,0,(a+1)/5,.34,col=WH); plate(P,a/5,.34,(a+1)/5,.74,col=OR if a!=3 else '#8f4a22',h=.036); plate(P,a/5,.74,(a+1)/5,1,col=WH2)
     Q=patch(A_,B_,1,2,s); grille(Q,.62,.5,.85,.62,6); add(onp(Q,J(box(-.92,-.34,-.02,.92,.34,.04,.03),box(-.84,-.27,.04,.84,.27,.055,.01)),.26,.5),DK,'metal',.6,.5,.35); add(onp(Q,J(*[box(-.80+i*.41,-.25,.055,-.80+i*.41+.37,.25,.065,.006) for i in range(4)]),.26,.5),'#23303c','metal',.5,.3,.4)
     Q=patch(A_,B_,2,3,s); [hatch(Q,u,v,w,h,c) for u,v,w,h,c in((.05,.80,.34,.24,WH2),(.90,.88,.44,.22,WH2))]
     Q=patch(A_,B_,4,5,s); lamp(Q,.83,.28,.46,.12); lamp(Q,.70,.20,.14,.14); hatch(Q,.12,.36,.5,.42,GR); hatch(Q,.45,.42,.8,.5,WH2)
@@ -190,6 +191,18 @@ for s in(1,-1):
     P=patch(M_,N_,2,3,s); grille(P,.5,.30,1.15,.62,8,.06); add(onp(P,J(*[box(-.62,-.62+i*.16,.03,.62,-.62+i*.16+.10,.10+.05*(i%2),.012) for i in range(4)],*[tube([(x,-.72,.08),(x,.05,.16),(x+.10,.55,.10)],.032,8,4) for x in(-.66,.60)]),.5,.60),GR,'metal',.5,.6,.45); lamp(P,.82,.92,.14,.12); lamp(P,.18,.90,.10,.10)
     P=patch(M_,N_,1,2,s); add(onp(P,J(box(-.62,-.38,.0,.62,.38,.07,.03),*[box(-.56+.285*i,-.32,.07,-.56+.285*i+.26,.32,.085,.005) for i in range(4)]),.5,.5),'#27333e','metal',.5,.35,.4); P=patch(M_,N_,3,4,s); add(onp(P,J(box(-.20,-.36,0,.20,.36,.26,.03)),.80,.5),CU,'rust',.6,.7,.4); hatch(P,.35,.5,.6,.6)
     P=patch((10.45,RC2),(11.9,T2),3,4,s); lamp(P,.40,.5,.36,.13); P=patch((10.45,RC2),(11.9,T2),2,3,s); hatch(P,.6,.4,.55,.42,WH2); P=patch((8.75,T1),(10.45,T1),4,5,s); lamp(P,.5,.75,.5,.11); P=patch((11.9,T3),(13.0,T4),4,5,s); lamp(P,.35,.3,.44,.12); P=patch((7.85,RC2),(8.75,RC2),4,5,s); lamp(P,.5,.55,.16,.16)
+# the stern between the engines: a closed, plated wall with a cooling bank, two covers and work lamps
+slab(13.02,T4,1,GR)
+for i,nc in((0,3),(1,4),(2,5),(3,5),(4,5),(5,3)):
+    (x0,y0),(x1,y1)=T4[i],T4[i+1]; f=lambda u,v,x0=x0,x1=x1,y0=y0,y1=y1:np.array([lerp(-lerp(x0,x1,v),lerp(x0,x1,v),u),lerp(y0,y1,v),13.03])
+    P=(f,np.array([0,0,1.]),x0+x1,y0-y1)
+    for a in range(nc): plate(P,a/nc,0,(a+1)/nc,1,col=OR if i==3 and a in(0,4) else WH if (a+i)%3 else WH2,h=.05 if (a+i)%2 else .03)
+add(J(box(-.78,.02,13.0,.78,2.02,13.34,.05),box(-.92,-.10,13.0,.92,.04,13.20,.03),box(-.92,2.0,13.0,.92,2.14,13.20,.03)),GR,'rust',.8,.65,.3)
+add(box(-.68,.14,13.34,.68,1.90,13.345,0),DK2,'metal',.5,.8,.3); add(J(*[box(-.66,.18+i*.19,13.34,.66,.18+i*.19+.125,13.42,.015) for i in range(9)]),WH2,'rust',.8,.6,.3)
+for s in(1,-1):
+    add(J(*[box(min(s*.84,s*.98),y,13.03,max(s*.84,s*.98),y+.10,13.22,.02) for y in(.35,.95,1.55)],*[tube([(s*(1.10+.13*j),-.35,13.10),(s*(1.10+.13*j),.5,13.16),(s*(1.10+.13*j),1.5,13.16),(s*(.98+.13*j),2.2,13.08)],.045,8,5) for j in range(2)]),CU,'metal',.5,.55,.5,smooth=1)
+    add(lathe([(.34,13.02),(.34,13.14),(.29,13.17),(.26,13.13),(.10,13.13),(.08,13.19),(0,13.19)],(s*1.72,1.20,0),28,'z'),WH2,'rust',.8,.6,.3,smooth=1)
+    for y in(2.24,-.30): add(box(s*.52-.22,y-.06,13.06,s*.52+.22,y+.06,13.13,.01),'#ffb050','plastic',1,.5,0,1)
 # upper engine pods and four engines
 def engine(x,y,r,z0,z1,pod):
     L=z1-z0; c=(x,y,0); add(lathe([(r*.80,z0),(r*.98,z0+.05),(r,z0+.16),(r,z0+L*.30),(r*.93,z0+L*.33),(r*.93,z0+L*.40),(r*1.03,z0+L*.43),(r*1.05,z0+L*.62),(r*.97,z0+L*.66),(r*.97,z0+L*.72),(r*1.04,z0+L*.75),(r*1.0,z0+L*.95),(r*.93,z1),(r*.86,z1),(r*.82,z1-.10),(r*.66,z1-.62),(r*.5,z1-.70)],c,40,'z'),DK,'metal',.7,.55,.45,smooth=1)
@@ -208,14 +221,14 @@ for s in(1,-1):   # long dark pods feeding the upper engines
 # ---------------------------------------------------------------- the roof
 yr=3.20; 
 for s in(1,-1): add(J(*[tube([(s*(1.55-.16*i),yr+.06,2.6),(s*(1.55-.16*i),yr+.10,3.4),(s*(1.55-.16*i),yr+.10,6.9+.3*i),(s*(1.25-.16*i),yr+.05,7.7)],.055,8,4) for i in range(2)]),DK,'metal',.5,.6,.4,smooth=1); add(J(*[box(s*1.47-.16,yr-.02,z-.05,s*1.47+.16,yr+.18,z+.05,.01) for z in(3.3,4.4,5.5,6.6)]),GR,'metal',.5,.6,.4)
-OFF=(0,.30,-2.05)
+OFF=(0,.30,1.15)
 # strapped cargo case
 add(J(prism(cut(-.95,-5.05,.95,-2.0,.14),yr+.06,yr+.42,.03,'y',.02),prism(cut(-.93,-5.03,.93,-2.02,.14),yr+.44,yr+.80,.10,'y',.01))*np.array([1,1,1]),'#6a4426','leather',.9,.7,.05); add(J(prism(cut(-.97,-5.07,.97,-1.98,.14),yr+.405,yr+.455,.008,'y',.008)),GR,'metal',.5,.5,.6)
 add(J(*[box(-1.0,yr+.02,z-.055,1.0,yr+.84,z+.055,.03) for z in(2.55,3.52,4.5)]),DK,'leather',.5,.7,.1); add(J(*[box(s*.99-.03,yr+.34,z-.09,s*.99+.03,yr+.54,z+.09,.01) for s in(1,-1) for z in(2.55,3.52,4.5)],*[box(s*.97-.03,yr+.20,z-.16,s*.97+.03,yr+.26,z+.16,.01) for s in(1,-1) for z in(3.05,4.0)]),GR,'metal',.4,.5,.6)
 add(J(lathe([(0,-.45),(.22,-.45),(.26,-.40),(.26,.40),(.22,.45),(0,.45)],(.62,yr+.24,1.40),20,'z'),lathe([(0,-.45),(.20,-.45),(.24,-.40),(.24,.40),(.20,.45),(0,.45)],(-.62,yr+.22,1.35),20,'z')),CU,'rust',.7,.6,.4,smooth=1)
 OFF=(0,0,0)
 # forward lookout box
-yf=3.42; OFF=(0,0,-.05); add(J(box(-1.0,yf-.05,-2.35,1.0,yf+.20,-.15,.04),box(-.72,yf+.20,-2.05,.72,yf+.34,-.45,.03),box(-.80,yf+.34,-2.12,.80,yf+.72,-.40,.05),box(-.66,yf+.72,-1.95,.66,yf+.82,-.58,.03)),DK,'rust',.8,.7,.3); add(J(*[box(s*.80-.02,yf+.42,z,s*.80+.02,yf+.64,z+.46,.01) for s in(1,-1) for z in(-2.0,-1.45,-.95)]),'#1a2228','metal',.5,.25,.4); add(box(-.5,yf+.44,-2.15,.5,yf+.62,-2.11,.008),'#ffb050','plastic',1,.5,0,1); add(J(*[tube([(s*.9,yf+.10,-.2),(s*.95,yf+.22,.3),(s*.8,yf+.25,.9)],.05,8,4) for s in(1,-1)]),CU,'metal',.5,.6,.5,smooth=1); OFF=(0,0,0)
+yf=3.44; OFF=(0,0,2.25); add(J(box(-1.0,yf-.05,-2.35,1.0,yf+.20,-.15,.04),box(-.72,yf+.20,-2.05,.72,yf+.34,-.45,.03),box(-.80,yf+.34,-2.12,.80,yf+.72,-.40,.05),box(-.66,yf+.72,-1.95,.66,yf+.82,-.58,.03)),DK,'rust',.8,.7,.3); add(J(*[box(s*.80-.02,yf+.42,z,s*.80+.02,yf+.64,z+.46,.01) for s in(1,-1) for z in(-2.0,-1.45,-.95)]),'#1a2228','metal',.5,.25,.4); add(box(-.5,yf+.44,-2.15,.5,yf+.62,-2.11,.008),'#ffb050','plastic',1,.5,0,1); add(J(*[tube([(s*.9,yf+.10,-.2),(s*.95,yf+.22,.3),(s*.8,yf+.25,.9)],.05,8,4) for s in(1,-1)]),CU,'metal',.5,.6,.5,smooth=1); OFF=(0,0,0)
 for s in(1,-1): Q=patch(S[3],S[4],1,2,s); hatch(Q,.30,.5,.36,.28,DK); Q=patch(S[3],S[4],4,5,s); hatch(Q,.30,.38,.52,.52,DK); hatch(Q,.52,.38,.40,.48,GR); lamp(Q,.44,.82,.30,.10); Q=patch(S[4],S[5],4,5,s); lamp(Q,.35,.72,.30,.12); hatch(Q,.75,.40,.5,.46,GR); Q=patch(S[2],S[3],4,5,s); lamp(Q,.5,.85,.30,.08); Q=patch(S[0],S[1],3,4,s); lamp(Q,.35,.55,.22,.12)
 for v in(.27,.73): hatch(TOP[2],.42,v,.72,.72,DK)
 for s in(1,-1): Q=patch(S[4],S[5],3,4,s); hatch(Q,.24,.5,.62,.50,DK); hatch(Q,.52,.5,.46,.46,DK2)
@@ -229,11 +242,11 @@ add(lathe([(0,0),(.05,.01),(.06,.06),(.04,.10),(0,.11)],(-.10,yr+.2+3.7*.905,8.4
 # ---------------------------------------------------------------- underneath: tank boxes, pipes, skids
 yb_=-1.36
 for s in(1,-1):
-    OFF=(0,0,-2.75); add(J(prism(cut(min(s*1.55,s*3.15),-5.3,max(s*1.55,s*3.15),-3.25,.16),-2.10,-1.02,.06,'y',.06)),WH2,'rust',1,.7,.2,edge=None); add(J(box(min(s*3.10,s*3.19),-1.85,3.45,max(s*3.10,s*3.19),-1.25,5.1,.02)),WH,'rust',1,.7,.2); add(box(min(s*2.0,s*2.9),-1.88,3.17,max(s*2.0,s*2.9),-1.22,3.25,.02),CU,'rust',.6,.6,.4); add(box(s*3.0-.06,-1.9,3.16,s*3.0+.06,-1.2,3.24,.01),'#ffb050','plastic',1,.5,0,1)
+    OFF=(0,0,.50); add(J(prism(cut(min(s*1.55,s*3.15),-5.3,max(s*1.55,s*3.15),-3.25,.16),-2.10,-1.02,.06,'y',.06)),WH2,'rust',1,.7,.2,edge=None); add(J(box(min(s*3.10,s*3.19),-1.85,3.45,max(s*3.10,s*3.19),-1.25,5.1,.02)),WH,'rust',1,.7,.2); add(box(min(s*2.0,s*2.9),-1.88,3.17,max(s*2.0,s*2.9),-1.22,3.25,.02),CU,'rust',.6,.6,.4); add(box(s*3.0-.06,-1.9,3.16,s*3.0+.06,-1.2,3.24,.01),'#ffb050','plastic',1,.5,0,1)
     add(J(*[tube([(s*3.05,-.86-.14*i,2.2),(s*3.2,-.96-.14*i,3.0),(s*3.22,-.98-.14*i,5.2),(s*3.0,-.9-.1*i,6.0)],.06,8,5) for i in range(2)],tube([(s*2.4,-1.3,2.3),(s*2.6,-1.75,2.7),(s*2.6,-1.8,3.25)],.09,10,5)),CU,'metal',.5,.6,.5,smooth=1)
     OFF=(0,0,0)
     for z0,z1,w in((-3.6,-2.0,.8),(6.2,7.6,.9),(9.0,10.2,.8)): x=s*1.2; add(J(box(x-w/2,-1.68,z0,x+w/2,-1.15,z1,.08),lathe([(0,-.5),(.26,-.5),(.3,-.44),(.3,.44),(.26,.5),(0,.5)],(x,-1.72,(z0+z1)/2),16,'z')),DK,'rust',.8,.7,.3); add(box(x-.2,-1.62,z0-.03,x+.2,-1.50,z0+.02,.006),'#ffb050','plastic',1,.5,0,1)
-add(J(box(-.7,-1.95,2.0,.7,-1.2,6.4,.10),box(-.5,-2.25,3.4,.5,-1.95,5.2,.08),*[box(-.85,-1.55,z,.85,-1.35,z+.16,.02) for z in np.arange(-3.6,8.5,.9)]),DK,'rust',.8,.75,.3); add(J(*[tube([(x,-1.38,-4),(x,-1.45,0),(x,-1.45,8),(x*.8,-1.2,10.5)],.05,8,5) for x in(-.95,-.82,.95,.82)]),GR,'metal',.5,.6,.5,smooth=1)
+add(J(box(-.7,-1.95,2.0,.7,-1.2,6.4,.10),box(-.5,-2.25,3.4,.5,-1.95,5.2,.08),*[box(-.85,-1.55,z,.85,-1.35,z+.16,.02) for z in np.arange(-3.6,8.5,.9) if not(-3.75<z<-1.95 or 6.05<z<7.65)]),DK,'rust',.8,.75,.3); add(J(*[tube([(x,-1.38,-4),(x,-1.45,0),(x,-1.45,8),(x*.8,-1.2,10.5)],.05,8,5) for x in(-.95,-.82,.95,.82)]),GR,'metal',.5,.6,.5,smooth=1)
 # small fittings scattered over the hull
 for A_,B_,bands in((S[2],S[3],(0,1)),(S[3],S[4],(0,1,4)),(S[4],S[5],(0,1,4)),(BODY[0],BODY[1],(0,2,4,4)),((7.85,RC2),(8.75,RC2),(1,2,4)),((10.45,RC2),(11.9,T2),(0,1,2,4)),((8.75,T1),(10.45,T1),(0,1,4))):
     for i in bands:
@@ -241,7 +254,7 @@ for A_,B_,bands in((S[2],S[3],(0,1)),(S[3],S[4],(0,1,4)),(S[4],S[5],(0,1,4)),(BO
             P=patch(A_,B_,i,i+1,s); q=np.random.default_rng(int(A_[0]*100)%977+i*13)
             for _ in range(4):
                 u,v=q.uniform(.08,.92),q.uniform(.12,.88); t=q.random()
-                if A_ is BODY[0] and i==2 and u>.14: continue
+                if A_ is BODY[0] and i==2: continue
                 if t<.4: w,h=q.uniform(.08,.26),q.uniform(.06,.18); add(onp(P,box(-w/2,-h/2,.02,w/2,h/2,.02+q.uniform(.04,.09),.012),u,v),q.choice([GR,DK,WH2]),'rust',.8,.7,.25)
                 elif t<.7: add(onp(P,J(*[lathe([(.018,.03),(.015,.046),(0,.047)],(x,0,0),8,'z') for x in np.arange(5)*.10-.2]),u,v),GR,'metal',.4,.5,.6)
                 else: L=q.uniform(.3,.7); add(onp(P,J(tube([(-L/2,0,.03),(-L/2,0,.085),(L/2,0,.085),(L/2,0,.03)],.014,6,2)),u,v),DK,'metal',.4,.5,.5)
@@ -258,5 +271,5 @@ print('pieces',len(PIECES),'tris',len(V),'box',V.reshape(-1,3).min(0).round(2),V
 HAL=[]; LID=[]
 for p in PIECES:
     LID.append(len(HAL)+1 if p[6] in(1,4) else 0)
-    if p[6] in(1,4): c=p[0].reshape(-1,3).mean(0); d=np.array([c[0],c[1]-1,0]); d/=np.linalg.norm(d)+1e-9; d=np.array([0,0,-1.]) if c[2]<-7.6 else d; sz=p[0].reshape(-1,3); HAL.append([*(c+d*.05),float(np.linalg.norm(sz.max(0)-sz.min(0))),p[6]])
+    if p[6] in(1,4): c=p[0].reshape(-1,3).mean(0); d=np.array([c[0],c[1]-1,0]); d/=np.linalg.norm(d)+1e-9; d=np.array([0,0,-1.]) if c[2]<-5.95 else d; sz=p[0].reshape(-1,3); HAL.append([*(c+d*.05),float(np.linalg.norm(sz.max(0)-sz.min(0))),p[6]])
 G=np.concatenate(GLASS); np.savez('/home/claude/hull/hull.npz',V=V,C=C,E=E,N=N,LAY=LAY,TIL=TIL,ROU=ROU,MET=MET,EMI=EMI,G=G,HAL=np.array(HAL),LID=np.repeat(LID,cnt)[ok_])

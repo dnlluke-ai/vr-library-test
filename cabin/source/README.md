@@ -3,7 +3,6 @@
 1. `parts.tar.gz`: every part from the 3D Builds design as its own mesh, plus `objects.json`.
    `rework.py` then rebuilds and adds to those parts (knitted blankets, deeper bed, chamfered desk, wall gear) and writes `vr-parts2`.
 2. `tex.py`: paints the skins, nebula, screens, badges and pictures.
-   `cosmos.py final` paints the sixteen views and a sharper close-up of every sight in `sights.json` (about 90 minutes), then `crisp.py` lifts the contrast of two nebulas. The pictures live in `../sky` and load when needed. Needs `numba`.
 3. `bake.py`: renders the lighting (one map per light group), the light probes and the reflections. Needs `bpy`. Run with `RES=1280 SPP=32`.
 4. `pack.py`: packs the parts, collision shapes and contact shadows. `settle.json` holds the resting positions.
 5. `light.py`: cleans up and compresses the lighting.
@@ -30,7 +29,15 @@ The scripts use fixed folders (`/home/claude/cabin`, `/home/claude/vr-parts`, `/
 
 - `hull.py` models the Drifter round the real rooms. The space beside the galley on the port side (x -3.4 to -1.45, z 0.1 to 3.6) is kept free for an engine room. `hull_bake.py` works out the light on it (needs `bpy`), `hull_pack.py` writes `../ship`, which loads the first time somebody steps outside.
 - `outside.js` draws the hull, glass, engine flames and flickering lamps. The flight round the ship, the engines and the joystick are in `main.js`.
-- `cosmos_full.py` paints every sky as a full sphere (`../sky/f*.webp`), then `cosmos_rich.py` fills the dark parts with gas in each place's colours.
+- `hull_audit.py` fires lines through the hull from every side to find holes.
+
+## The galaxy
+
+`galaxy.js` is one continuous space: sixteen named places, uncharted worlds, nebulas you can fly through, and the telescope. Nebulas are worked out a tile at a time. Planets and clouds too small to make out are drawn as simple glowing dots and only become full shapes when they look big enough. `noise3.py` writes `../ship/noise.bin`, the cloud texture it needs. The older painted skies (`cosmos*.py`) are no longer used.
+
+## Microscope and magnifying glass
+
+`micro.js` holds the slides and draws their moving cells. Slides of creatures appear in the rack once the creature is in the lab's database. The handling of both is in `main.js`.
 
 ## Switches and drawers
 
