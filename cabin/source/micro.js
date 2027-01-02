@@ -22,13 +22,13 @@ export const SLIDES=[
  R('Waltz Eels',4,'#101030','#b8a8ff','#a0e8ff',1.2,.9,1,'Always in pairs, always turning the same way.'),
  R('Seven-Eyed Newt',0,'#4a88f0','#1c3a90','#e8f8ff',.9,.6,0,'Seven dark spots in every cell. Nobody asked it to.')]
 export const POWER=[40,100,400,1000]
-export const CELLS=`uniform vec3 cA,cB,cC;uniform vec4 mp,mq;
+export const CELLS=`uniform vec3 cA,cB,cC;uniform vec4 mp,mq;uniform vec2 mo;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n+7.1));}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y);}
 // nearest cell middle (xy), distance to the wall (z), cell number (w)
 vec4 vo(vec2 p,float j,float t){vec2 i=floor(p),f=fract(p),r=vec2(0.);float d1=9.,d2=9.,id=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),h=h2(i+g);vec2 o=g+.5+(.5-.0)*j*sin(t*(.6+h.y)+6.28*h)*.8-f;float d=dot(o,o);if(d<d1){d2=d1;d1=d;r=o;id=h.x*.9+h.y*.1;}else if(d<d2)d2=d;}return vec4(r,sqrt(d2)-sqrt(d1),id);}
 // u runs -1..1 across the round view. mp: type, size, pace, seed. mq: field width, blur, dark, power step
-vec3 cells(vec2 u,float tm){float T=tm*mp.z,bl=.012+mq.y*.30,px=mq.x;vec2 p=u*px+mp.w*vec2(1.37,.79)+vec2(sin(tm*.07),cos(tm*.05))*.25;int ty=int(mp.x+.5);p*=mp.y;float dk=mq.z;
+vec3 cells(vec2 u,float tm){float T=tm*mp.z,bl=.012+mq.y*.30,px=mq.x;vec2 p=u*px+mo+mp.w*vec2(1.37,.79)+vec2(sin(tm*.07),cos(tm*.05))*.25;int ty=int(mp.x+.5);p*=mp.y;float dk=mq.z;
  vec3 bg=mix(mix(vec3(.94,.93,.88),cA,.10),cA*.22,dk),c=bg;float gr=ns(p*26.)*.6+ns(p*61.)*.4;
  if(ty==0){vec2 w=p+.06*vec2(ns(p*2.+T*.3),ns(p*2.+9.-T*.3));float pu=1.+.06*sin(T*2.+mp.w);vec4 v=vo(w*1.5*pu,.55,T*.35);float wall=smoothstep(.10+bl,.02,v.z);vec3 cy=mix(cA*1.05,mix(cA,cB,.45),v.w)*(.86+.24*ns(w*9.+T*.2));float n=length(v.xy*vec2(1.,1.15));c=cy;
   vec2 q=w*9.+vec2(T*.5*(v.w-.5)*4.,T*.35);vec4 o=vo(q,.8,T);float bead=smoothstep(.34,.22-bl,length(o.xy))*step(.35,o.w)*smoothstep(.10,.2,v.z);c=mix(c,cB*(.7+.6*o.w),bead*.8);c=mix(c,mix(cB,cC,.45)*.8,smoothstep(.20+bl,.16-bl*.5,n));c=mix(c,cC,smoothstep(.09+bl,.06,length(v.xy-vec2(.04,.03))));if(mp.w>17.5){for(int k=0;k<7;k++){float a=float(k)*.8976+v.w*6.+T*.2;c=mix(c,cB*.25,smoothstep(.045+bl*.4,.02,length(v.xy-.27*vec2(cos(a),sin(a)))));}}c=mix(c,cB*.55,wall);c+=.10*smoothstep(.16,.10,abs(v.z-.13))*(1.-wall);}

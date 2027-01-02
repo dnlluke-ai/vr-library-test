@@ -37,7 +37,9 @@ The scripts use fixed folders (`/home/claude/cabin`, `/home/claude/vr-parts`, `/
 
 ## Microscope and magnifying glass
 
-`micro.js` holds the slides and draws their moving cells. Slides of creatures appear in the rack once the creature is in the lab's database. The handling of both is in `main.js`.
+`micro.js` holds the slides and draws their moving cells. Slides of creatures appear in the rack once the creature is in the lab's database. The handling of both is in `main.js`, with the sample tube (`tube...`), saved files (drawn by `science.js`, kept in the browser under `cabin-files`) and the feel of surfaces under the controller tip (`feel`).
+
+From outside, `lookIn` draws the cabin and galley a little nearer the hull (and the cabin slightly larger), so that the real rooms fill the windows.
 
 ## Switches and drawers
 
