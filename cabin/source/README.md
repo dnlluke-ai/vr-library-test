@@ -48,3 +48,8 @@ From outside, `lookIn` draws the cabin and galley a little nearer the hull (and 
 ## The clock and the jars
 
 The sign over the window shows the real time in the ship's numerals (`NUM`, `clockTick` in `main.js`); a card on the pillar translates them. `STUFF` lists what the jars hold and `WHERE` which jar holds what. `jarFx` draws each one, `jarTick` handles the twisting lids, and `slimeTick` is the stretchy slime.
+
+## Flying, doors and soft things
+
+- `galaxy.js` spreads places over about 6400 by 4200 units (one unit is 200 m). Near a world a finer cap of ground replaces the sphere, with terrain, haze and an atmosphere.
+- `main.js`: `handFly` is flight by stick and trigger, `doorGrab` and `doorTick` are the sliding doors, `dent` and the `Tp` uniform press dimples into cushions. Grabbing a resting blanket leaves every point where it lies until it is pulled.
