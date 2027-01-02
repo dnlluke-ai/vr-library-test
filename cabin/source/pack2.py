@@ -96,7 +96,7 @@ else:
     Cy('jar',2.20,-6.95,0,2.5,.42); Cy('plinth',-.02,-6.22,c,c+.058,.205); S('pillar',-1.70,0,-8.3,-1.34,2.5,-8.04); S('pillar 2',2.5,0,-8.3,2.8,2.5,-8.0); S('box',2.69,1.15,-5.05,2.8,1.75,-4.62)
     CUP=None
 KHULL={d['n']:d['hull'] for d in KIT['drawers']}; KHULL.update({g:[[-.0225,-.0245,-.001,.0225,.0245,.007]] for w in KIT['switches'] for g in w['r']}); KHULL.update({'switch_'+w['n']:[[-.046,-.075,-.004,.046,.075,.008]] for w in KIT['switches']}); KHULL.update(drawer_holes=[],drawer_holes_e=[],sink_basin=[],engine_frame=[]); KHULL.update({f'slide_{k}':[[-.0195,0,-.003,.0195,.105,.003]] for k in range(19)}); KHULL.update(slide_rack=[[-.06,0,-.14,.06,.036,.14]])
-KITN={i for d in KIT['drawers'] for i in d['items']}; NOSH=KITN|set(KHULL)
+KHULL.update({g:[] for g in G if g.startswith(('svc_','mk_'))}); KITN={i for d in KIT['drawers'] for i in d['items']}; NOSH=KITN|set(KHULL)
 body=src[src.index('# ---------------------------------------------------------------- movable things'):src.index('# the flight computer: where')]
 def sw(a,b):
     global body
@@ -133,5 +133,5 @@ for n,g in FIX.items():
     for q in range(k): p=P[lab==q]; halo.append([g,*((p.min(0)+p.max(0))/2).round(3).tolist(),*(np.ptp(p,axis=0)).round(3).tolist()])
 # the soft shadows join the cabin's on one taller sheet
 A=cv2.imread(T+'decals.png',0); sheet=np.full((1920,640),255,np.uint8); sheet[:len(A)]=A[:1920]; o_=dict(G=960,L=1280,E=1600)[RM]; sheet[o_:o_+320]=decal[:320]; cv2.imwrite(T+'decals.png',sheet); assert dn<=50,dn
-s_=RM.lower(); json.dump(dict(meshes=meshes,groups=groups,lamps=lamps,halo=halo,stat=stat,soft=soft,tri=tri,**({'kit':dict(drawers=KIT['drawers'],switches=KIT['switches'])} if RM!='G' else {})),open(C+f'out/man_{s_}.json','w'),separators=(',',':')); open(C+f'out/geo_{s_}.bin','wb').write(b''.join(buf)+b''.join(idx)); json.dump(dict(v=vn,i=inn),open(C+f'out/geo_{s_}.json','w'))
+s_=RM.lower(); json.dump(dict(meshes=meshes,groups=groups,lamps=lamps,halo=halo,stat=stat,soft=soft,tri=tri,**({'kit':dict(drawers=KIT['drawers'],switches=KIT['switches'])} if RM!='G' else {}),**({'svc':json.load(open(C+'out/svc_e.json'))} if RM=='E' else {})),open(C+f'out/man_{s_}.json','w'),separators=(',',':')); open(C+f'out/geo_{s_}.bin','wb').write(b''.join(buf)+b''.join(idx)); json.dump(dict(v=vn,i=inn),open(C+f'out/geo_{s_}.json','w'))
 print('verts',vn,'tris',inn//3,'meshes',len(meshes),'groups',len(groups),'decals',dn,'MB',(vn*28+inn*2)/1e6)

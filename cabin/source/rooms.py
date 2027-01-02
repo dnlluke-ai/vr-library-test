@@ -14,6 +14,6 @@ L=dict(D='/home/claude/vr-parts-l/',O='/home/claude/cabin/out_l/',
 E=dict(D='/home/claude/vr-parts-e/',O='/home/claude/cabin/out_e/',
  GROUPS=[['e_lamp'],['e_shelf_light'],['e_core_rim','e_core_glow'],['e_engine_marks','e_breaker_light','e_console_leds'],['e_screen_glow'],['e_door_glow']],
  GAIN={'e_core_glow':.8,'e_core_rim':.7,'e_screen_glow':.5,'e_door_glow':.35},PROXY={'e_core_glow','e_screen_glow','e_door_glow'},WINDOW=-1,
- GREEB={'e_engine_ring','e_bolts','e_engine_bolts','e_clamp_bits','e_cables','e_hazard','e_grates','e_grate_pits','e_casing_bits','e_casing_marks','e_console_bits','e_belt','e_conduit','e_lantern_hook','e_rag','e_hoses','e_red_hose'},
+ GREEB={'e_mounts','e_mounts_dark','e_mounts_marks','e_mounts_paint','e_coolant','e_engine_ring','e_bolts','e_engine_bolts','e_clamp_bits','e_cables','e_hazard','e_grates','e_grate_pits','e_casing_bits','e_casing_marks','e_console_bits','e_belt','e_conduit','e_lantern_hook','e_rag','e_hoses','e_red_hose'},
  SCREENS=['e_scope_1','e_scope_2'],GLASS=[],
  EYES=((-2.95,-1.95,.2,2.0,.75,3.4),(-2.78,-2.15,.3,1.9,1.0,3.5)),PROBE=((8,7,11),(-3.30,.12,.24),(-1.95,2.08,3.48)),CAM=(-2.42,1.35,2.2),NEAR=.10)

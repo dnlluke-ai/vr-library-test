@@ -57,3 +57,7 @@ The sign over the window shows the real time in the ship's numerals (`NUM`, `clo
 ## The engine room
 
 On the port side behind the galley's sink wall, entered from the laboratory. `engine.py` models it (with `engine_kit.py` for loose things, drawers and the switch, and `engine_solid.py` for collision shapes). Then run `tex2.py`, `ROOM=E python3 bake.py`, `ROOM=E python3 light.py`, `pack2.py E` and `build.mjs`. In `main.js`, `engineRoom` adds the turning core, scopes, start button, door plate and the sign in the ship's letters (`RUNE`); `engineTick` ties them to the engines and the ship's speed. The opening in the lab wall is cut when the page loads.
+
+## Working on the engine
+
+`engine_svc.py` models the service points on the E-37, the tips of the wall tools, and five small mechanisms with covers that open; it writes `svc_e.json`, which `pack2.py E` puts into the page. In `main.js`, `JOBS` lists the eight jobs, `svcDrive` holds a tool on its nut, lever or loop, `drillAt` and `weldAt` are the powered tools, `HNG` is every cover a hand can move, `MK` the mechanisms, and `drawE` paints the engine computer. Progress is kept in the browser under `cabin-engine`; jobs come back after a good while with the engines running.
