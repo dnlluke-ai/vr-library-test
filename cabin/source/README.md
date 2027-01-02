@@ -44,3 +44,7 @@ From outside, `lookIn` draws the cabin and galley a little nearer the hull (and 
 ## Switches and drawers
 
 `kit.py` (run by `lab.py`) makes the light switches, the drawers and what is in them, and the deep sink. `pack.py` and `pack2.py` cut out the fixed fronts they replace.
+
+## The clock and the jars
+
+The sign over the window shows the real time in the ship's numerals (`NUM`, `clockTick` in `main.js`); a card on the pillar translates them. `STUFF` lists what the jars hold and `WHERE` which jar holds what. `jarFx` draws each one, `jarTick` handles the twisting lids, and `slimeTick` is the stretchy slime.
