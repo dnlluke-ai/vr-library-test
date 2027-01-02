@@ -53,3 +53,7 @@ The sign over the window shows the real time in the ship's numerals (`NUM`, `clo
 
 - `galaxy.js` spreads places over about 6400 by 4200 units (one unit is 200 m). Near a world a finer cap of ground replaces the sphere, with terrain, haze and an atmosphere.
 - `main.js`: `handFly` is flight by stick and trigger, `doorGrab` and `doorTick` are the sliding doors, `dent` and the `Tp` uniform press dimples into cushions. Grabbing a resting blanket leaves every point where it lies until it is pulled.
+
+## The engine room
+
+On the port side behind the galley's sink wall, entered from the laboratory. `engine.py` models it (with `engine_kit.py` for loose things, drawers and the switch, and `engine_solid.py` for collision shapes). Then run `tex2.py`, `ROOM=E python3 bake.py`, `ROOM=E python3 light.py`, `pack2.py E` and `build.mjs`. In `main.js`, `engineRoom` adds the turning core, scopes, start button, door plate and the sign in the ship's letters (`RUNE`); `engineTick` ties them to the engines and the ship's speed. The opening in the lab wall is cut when the page loads.

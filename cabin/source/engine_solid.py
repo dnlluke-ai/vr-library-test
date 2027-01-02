@@ -1,0 +1,16 @@
+# Plain solid shapes of the engine room, in ship coordinates.
+import math
+def B(n,x0,y0,z0,x1,y1,z1,sf=0): b=[round(float(v),4) for v in(x0,y0,z0,x1,y1,z1)]; stat.append([n,b]); (soft.append(b) if sf else 0)
+def H_(n,pts): stat.append([n,[round(float(v),4) for p in pts for v in p]])
+B('floor',-3.6,-1,0,-1.3,0,3.84); B('ceiling',-3.6,2.2,0,-1.3,2.6,3.72); B('left',-3.7,0,0,-3.40,2.3,3.72); B('right',-1.45,0,.05,-1.38,2.3,3.72); B('far',-3.6,0,0,-1.35,2.3,.115)
+B('near',-3.6,0,3.58,-2.5,2.3,3.72); B('near',-1.8,0,3.58,-1.35,2.3,3.72); B('near top',-2.5,1.95,3.58,-1.8,2.3,3.72)
+B('bench',-3.40,.845,1.02,-2.815,.90,3.445,1); B('bench body',-3.40,0,1.04,-2.80,.846,1.68,1); B('bench body 2',-3.40,0,2.54,-2.86,.846,3.42,1)
+B('far bench',-3.00,.81,.10,-2.05,.86,.585,1); B('far body',-3.00,0,.10,-2.345,.812,.55,1); B('far bay',-2.345,0,.10,-2.05,.065,.55); B('far bay side',-2.095,0,.10,-2.055,.81,.55)
+B('shelf',-3.40,1.62,1.0,-2.922,1.6555,3.10); B('shelf low',-3.40,1.285,1.0,-3.04,1.3150,2.38); B('breaker',-3.34,1.05,.1,-3.11,1.53,.20)
+def ring(n,r,z0,z1): H_(n,[(-1.56+r/math.cos(math.pi/12)*math.cos(a*math.pi/6+math.pi/12),1.20+r/math.cos(math.pi/12)*math.sin(a*math.pi/6+math.pi/12),z) for z in(z0,z1) for a in range(3,9)]+[(-1.45,1.2-r,z0),(-1.45,1.2+r,z0),(-1.45,1.2-r,z1),(-1.45,1.2+r,z1)])
+ring('engine',.44,.37,.74); ring('engine 2',.52,.74,1.58); ring('engine core',.31,1.58,2.13); ring('engine 3',.47,2.13,2.41); ring('engine 4',.515,2.41,3.27)
+for i,a in enumerate((146,196)): c,s=math.cos(a*math.pi/180),math.sin(a*math.pi/180); H_(f'clamp {i}',[(-1.56+c*r-s*t,1.20+s*r+c*t,z) for r in(.54,.605) for t in(-.085,.085) for z in(1.58,2.14)])
+H_('console',[(x,y,z) for z in(2.36,3.30) for x,y in((-1.45,0),(-2.03,0),(-2.03,.50),(-1.79,.68),(-1.45,.68))])
+H_('casing',[(x,y,z) for z in(1.86,2.26) for x,y in((-1.45,0),(-2.03,0),(-2.03,.46),(-1.92,.66),(-1.45,.72))])
+for z in(.52,1.28): H_('cradle',[(x,y,q) for q in(z,z+.12) for x,y in((-1.45,0),(-2.16,0),(-2.08,.40),(-1.94,.80),(-1.45,.66))])
+soft.append([-2.03,0,2.36,-1.45,.50,3.30])

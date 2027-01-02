@@ -108,6 +108,22 @@ d.arc((720,960,1020,1260),200,330,fill=A_,width=6); [words(1030,y,rn.randint(5,8
 frame(1260,920,600,410)
 for s,c in((1,C),(2,A_)): r=np.random.default_rng(s+9); w=np.convolve(r.normal(size=580),np.ones(14)/14,'same'); d.line([(1280+i,1000+110*s+w[i]*120) for i in range(0,560)],fill=c,width=5)
 words(1290,944,12,20,C); [d.rectangle((1290+i*34,1300-rn.uniform(8,60),1312+i*34,1300),fill=M) for i in range(16)]
+# ---- the engine room: the E-37 in outline, two scopes, two slates
+frame(0,1470,640,366); words(22,1488,7,18,C); words(440,1488,8,18,A_)
+def eg(x,r): return [(x,1665-r),(x+9*r/70,1665-r*.7),(x+14*r/70,1665),(x+9*r/70,1665+r*.7),(x,1665+r),(x-9*r/70,1665+r*.7),(x-14*r/70,1665),(x-9*r/70,1665-r*.7)]
+RS=[(112,42),(140,62),(160,66),(205,74),(262,74),(274,84),(306,84),(316,66),(330,48),(392,48),(404,66),(420,74),(440,82),(540,82),(556,70),(566,40)]
+up=[(x,1665-r) for x,r in RS]; dn_=[(x,1665+r) for x,r in RS][::-1]; d.polygon(up+dn_,fill=(7,34,46)); d.line(up,fill=C,width=4); d.line(dn_,fill=C,width=4)
+for x,r in RS: d.line(cm(eg(x,r),6,True),fill=C if r in(84,82) else M,width=3 if r in(84,82) else 2)
+for k in(-.66,-.33,0,.33,.66):
+    for (a,ra_),(b,rb_) in zip(RS[:-1],RS[1:]): d.line((a,1665+k*ra_,b,1665+k*rb_),fill=M,width=2)
+for s_ in(-1,1): d.rectangle((300,1665+s_*92-8,420,1665+s_*92+8),outline=C,width=3)
+d.ellipse((338,1642,384,1688),outline=A_,width=4); d.line((361,1642,361,1560,470,1560),fill=A_,width=2); words(478,1552,7,15,A_)
+for y in range(1530,1600,22): words(26,y,rn.randint(3,5),13,M)
+for y in range(1770,1822,22): words(26,y,rn.randint(5,9),13,rn.choice((M,C)))
+for i in range(8): h_=rn.uniform(10,46); d.rectangle((440+i*22,1822-h_,454+i*22,1822),fill=A_ if i==3 else M)
+for j,(x,y) in enumerate(((660,1470),(660,1700))): frame(x,y,330,220); words(x+16,y+14,6,13,(C,A_)[j]); [words(x+16+i*64,y+196,2,11,M) for i in range(4)]
+for j,x in enumerate((0,310)):
+    frame(x,1846,300,196); words(x+18,1862,6,15,(C,A_)[j]); [words(x+18,y,rn.randint(4,9),13,rn.choice((M,M,C))) for y in range(1892,2000,24)]; d.ellipse((x+190,1900,x+270,1980),outline=C,width=4); d.arc((x+180,1890,x+280,1990),20,200+60*j,fill=A_,width=5)
 gl=np.asarray(im,np.float32); bl=cv2.GaussianBlur(gl,(0,0),5)*.55+cv2.GaussianBlur(gl,(0,0),16)*.35; im=Image.fromarray(np.clip(gl+bl,0,255).astype('u1')); d=ImageDraw.Draw(im)
 # the field notes: an open spread, 1000x700 at 1000,1340
 pg=np.ones((700,1000,3),np.float32)*np.array([.84,.74,.56]); nz=cv2.resize(rng.random((24,34)).astype(np.float32),(1000,700),interpolation=cv2.INTER_CUBIC); pg*=(.88+.20*nz)[...,None]; pg*=(1-.35*np.exp(-((np.arange(1000)-500)/36.)**2))[None,:,None]; pi_=Image.fromarray((np.clip(pg,0,1)*255).astype('u1')); d=ImageDraw.Draw(pi_); ink=(58,40,30)
